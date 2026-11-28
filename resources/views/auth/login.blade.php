@@ -1,69 +1,63 @@
 @extends('layouts.auth')
 
+@section('title', 'Connexion')
+
 @section('content')
-    <section class="vh-100">
-        <div class="container py-5 h-100">
-            <div class="row d-flex justify-content-center align-items-center h-100">
-                <div class="col col-xl-10">
-                    <div class="card" style="border-radius: 1rem;">
-                        <div class="row g-0">
-                            <div class="col-md-6 col-lg-5 d-none d-md-block bg-register-image">
-                            </div>
-                            <div class="col-md-6 col-lg-7 d-flex align-items-center">
-                                <div class="card-body p-4 p-lg-5 text-black">
+    <div class="workspace-login">
+        <section class="workspace-login-form" aria-labelledby="login-heading">
+            <a class="workspace-brand" href="{{ route('home') }}">
+                <img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt="">
+                <span>CodeUp<small>CMS et RH</small></span>
+            </a>
 
-                                    <form method="POST" action="{{ route('login') }}" class="user">
-                                        @csrf
+            <h1 id="login-heading">Connexion</h1>
+            <p>Accédez à votre espace de travail CodeUp.</p>
 
-                                        <div class="d-flex align-items-center mb-3 pb-1">
-                                            <span class="h1 fw-bold mb-0"><img
-                                                    src="{{ asset('images/media/1705595435codeup-high-resolution-logo-transparent.png') }}"
-                                                    width="100px" alt="codeup"></span>
-                                        </div>
+            @if (session('status'))
+                <p class="workspace-notice" role="status">{{ session('status') }}</p>
+            @endif
 
-                                        <h5 class="fw-normal mb-3 pb-3" style="letter-spacing: 1px;">Connectez-vous à votre
-                                            compte</h5>
+            <form method="post" action="{{ route('login') }}">
+                @csrf
 
-                                        <div class="form-outline mb-4">
-                                            <input type="email" id="email" name="email"
-                                                class="form-control form-control-user  @error('email') is-invalid @enderror"
-                                                placeholder="Adresse e-mail" value="{{ old('email') }}" autofocus />
-                                            @error('email')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-outline mb-4">
-                                            <input type="password"
-                                                class="form-control form-control-user @error('password') is-invalid @enderror"
-                                                placeholder="Mot de passe" name="password" id="password" />
-                                            @error('password')
-                                                <span class="invalid-feedback" role="alert">
-                                                    <strong>{{ $message }}</strong>
-                                                </span>
-                                            @enderror
-                                        </div>
-
-                                        <div class="pt-1 mb-4">
-                                            <button class="btn btn-dark btn-lg btn-block">Se connecter</button>
-                                        </div>
-
-                                        {{-- <a class="small text-muted" href="#!">Mot de passe oublié?</a> --}}
-                                        <p class="mb-5 pb-lg-2" style="color: #393f81;">Vous n'avez pas de compte ? <a
-                                                href="{{ route('register') }}" style="color: #393f81;">Inscrivez-vous
-                                                ici</a></p>
-                                        {{-- <a href="#!" class="small text-muted">Conditions d'utilisation.</a>
-                    <a href="#!" class="small text-muted">Politique de confidentialité</a> --}}
-                                    </form>
-
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="workspace-field">
+                    <label for="email">Adresse e-mail</label>
+                    <input class="workspace-input" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="username" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                    @error('email')
+                        <p id="email-error" class="workspace-error" role="alert">{{ $message }}</p>
+                    @enderror
                 </div>
+
+                <div class="workspace-field">
+                    <div class="workspace-field-heading">
+                        <label for="password">Mot de passe</label>
+                        @if (Route::has('password.request'))
+                            <a class="workspace-text-link" href="{{ route('password.request') }}">Mot de passe oublié ?</a>
+                        @endif
+                    </div>
+                    <input class="workspace-input" id="password" name="password" type="password" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                    @error('password')
+                        <p id="password-error" class="workspace-error" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <label class="workspace-remember"><input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}> Rester connecté</label>
+                <button class="workspace-button" type="submit">Se connecter <i class="ph ph-arrow-right" aria-hidden="true"></i></button>
+            </form>
+
+            @if (Route::has('register'))
+                <p class="workspace-login-footer">Vous découvrez CodeUp ? <a href="{{ route('register') }}">Créer un compte</a></p>
+            @else
+                <a class="workspace-text-link workspace-login-footer" href="{{ route('home') }}"><i class="ph ph-arrow-left" aria-hidden="true"></i> Retour au site</a>
+            @endif
+        </section>
+
+        <aside class="workspace-login-aside" aria-labelledby="workspace-intro">
+            <div class="workspace-login-art" aria-hidden="true"><span></span><span></span><span></span><span></span><i class="ph ph-selection-all"></i></div>
+            <div class="workspace-login-aside-copy">
+                <h2 id="workspace-intro">Vos équipes et vos contenus au même endroit.</h2>
+                <p>Gérez les dossiers du personnel, suivez les congés et publiez les contenus de votre site.</p>
             </div>
-        </div>
-    </section>
+        </aside>
+    </div>
 @endsection

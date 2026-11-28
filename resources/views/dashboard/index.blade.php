@@ -1,211 +1,83 @@
 @extends('layouts.admin')
 
+@section('title', 'Vue d’ensemble')
+
 @section('content')
-
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ clean(trans('niva-backend.dashboard'), ['Attr.EnableID' => true]) }}</h1>
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4 dashboard-page">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    {{ clean(trans('niva-backend.dashboard'), ['Attr.EnableID' => true]) }}</h6>
+    <div class="workspace-page">
+        <header class="workspace-hero">
+            <div class="workspace-hero-copy">
+                <span class="workspace-kicker"><i class="ph ph-squares-four" aria-hidden="true"></i> Espace de travail</span>
+                <h1>Vue d’ensemble</h1>
+                <p>{{ $isAdmin ? 'Retrouvez vos équipes, leurs documents et le contenu de votre site en un seul endroit.' : 'Retrouvez vos outils de publication et les articles de votre site.' }}</p>
+                @if ($isAdmin)
+                    <a class="workspace-button" href="{{ route('employees.create') }}"><i class="ph ph-plus" aria-hidden="true"></i> Ajouter un employé</a>
+                @else
+                    <a class="workspace-button" href="{{ route('post.create', ['language' => $contentLanguage]) }}"><i class="ph ph-plus" aria-hidden="true"></i> Écrire un article</a>
+                @endif
             </div>
-            <div class="card-body">
-                <div class="row">
+            <div class="workspace-hero-graphic" aria-hidden="true">
+                <span></span><span></span><span></span>
+                <span class="workspace-hero-symbol"><i class="ph ph-selection-all"></i></span>
+            </div>
+        </header>
 
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.blog'), ['Attr.EnableID' => true]) }}</div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $post_number }}
-                                            {{ clean(trans('niva-backend.posts'), ['Attr.EnableID' => true]) }}</div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fas fa-blog fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.projects'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $project_number }}
-                                            {{ clean(trans('niva-backend.projects'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fa-solid fa-bars-progress fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.what_we_do'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $service_number }}
-                                            {{ clean(trans('niva-backend.services'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fa-brands fa-servicestack fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.feedback'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $testimonial_number }}
-                                            {{ clean(trans('niva-backend.testimonials'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fas fa-comments fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.our_team'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $member_number }}
-                                            {{ clean(trans('niva-backend.members'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fa-solid fa-people-group fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                            {{ clean(trans('niva-backend.our_clients'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ $client_number }}
-                                            {{ clean(trans('niva-backend.clients'), ['Attr.EnableID' => true]) }}
-                                        </div>
-                                    </div>
-                                    <div class="col-auto">
-                                        <i class="fa-brands fa-intercom fa-2x text-gray-300"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-xl-4 col-md-6 mb-4">
-                        <div class="card border-left-primary shadow h-100 py-2">
-                            <div class="card-body">
-                                <div class="row no-gutters align-items-center">
-                                    <div class="col mr-2">
-                                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Graphique
-                                        </div>
-                                        <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                            <canvas id="dataChart" height="300"></canvas>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+        @if ($isAdmin)
+            <section class="workspace-section" aria-labelledby="people-heading">
+                <div class="workspace-section-heading">
+                    <h2 id="people-heading">Ressources humaines</h2>
+                    <a class="workspace-text-link" href="{{ route('employees.index') }}">Répertoire <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
                 </div>
-            </div>
+                <div class="workspace-metrics">
+                    @foreach ($people as $metric)
+                        <a class="workspace-metric" href="{{ route($metric['route']) }}">
+                            <span class="workspace-metric-top"><span class="workspace-icon"><i class="ph ph-{{ $metric['icon'] }}" aria-hidden="true"></i></span><i class="ph ph-arrow-up-right" aria-hidden="true"></i></span>
+                            <strong>{{ number_format($metric['count'], 0, ',', ' ') }}</strong>
+                            <span class="workspace-metric-label">{{ $metric['label'] }}</span>
+                            <span class="workspace-metric-description">{{ $metric['description'] }}</span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
+        <div class="workspace-panels workspace-section">
+            <section class="workspace-panel" aria-labelledby="content-heading">
+                <div class="workspace-section-heading workspace-panel-heading">
+                    <div>
+                        <h2 id="content-heading">Contenu du site</h2>
+                        <p>Nombre d’éléments par rubrique</p>
+                    </div>
+                    <span class="workspace-icon"><i class="ph ph-chart-bar" aria-hidden="true"></i></span>
+                </div>
+                @php $maxCount = max(1, max(array_column($content, 'count'))); @endphp
+                <ul class="workspace-chart" role="list">
+                    @foreach ($content as $metric)
+                        <li>
+                            <a href="{{ route($metric['route'], ['language' => $contentLanguage]) }}">
+                                <span><i class="ph ph-{{ $metric['icon'] }}" aria-hidden="true"></i> {{ $metric['label'] }}</span>
+                                <meter min="0" max="{{ $maxCount }}" value="{{ $metric['count'] }}" aria-hidden="true"></meter>
+                                <strong>{{ number_format($metric['count'], 0, ',', ' ') }}</strong>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+
+            <section class="workspace-panel" aria-labelledby="actions-heading">
+                <div class="workspace-section-heading workspace-panel-heading">
+                    <div>
+                        <h2 id="actions-heading">Accès rapides</h2>
+                        <p>Vos actions courantes</p>
+                    </div>
+                </div>
+                <ul class="workspace-actions" role="list">
+                    @if ($isAdmin)
+                        <li><a href="{{ route('leave-requests.create') }}"><span class="workspace-icon"><i class="ph ph-calendar-plus" aria-hidden="true"></i></span><span>Créer une demande de congé</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+                        <li><a href="{{ route('employee-files.create') }}"><span class="workspace-icon"><i class="ph ph-file-arrow-up" aria-hidden="true"></i></span><span>Ajouter un document</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+                    @endif
+                    <li><a href="{{ route('post.create', ['language' => $contentLanguage]) }}"><span class="workspace-icon"><i class="ph ph-note-pencil" aria-hidden="true"></i></span><span>Écrire un article</span><i class="ph ph-arrow-right" aria-hidden="true"></i></a></li>
+                </ul>
+            </section>
         </div>
     </div>
-
-
-
-    {{-- script for chart  --}}
-@section('chart-script')
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var ctx = document.getElementById('dataChart').getContext('2d');
-            var dataChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Blog', 'Projects', 'Services', 'Feedback', 'Members', 'Clients'],
-                    datasets: [{
-                        label: 'Number of Items',
-                        data: [{{ $post_number }}, {{ $project_number }}, {{ $service_number }},
-                            {{ $testimonial_number }}, {{ $member_number }},
-                            {{ $client_number }}
-                        ],
-                        backgroundColor: '#2f22ea',
-                        borderColor: '#2f22ea',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    },
-                    onClick: function(event, elements) {
-                        if (elements.length > 0) {
-                            var clickedIndex = elements[0].index;
-                            switch (clickedIndex) {
-                                case 0:
-                                    window.location.href = '/admin/post?language=' +
-                                        '{{ app()->getLocale() }}';
-                                    break;
-                                case 1:
-                                    window.location.href = '/admin/project?language=' +
-                                        '{{ app()->getLocale() }}';
-                                    break;
-                            }
-                        }
-                    }
-                }
-            });
-        });
-    </script>
 @endsection
-<!-- /.container-fluid -->
-
-@stop

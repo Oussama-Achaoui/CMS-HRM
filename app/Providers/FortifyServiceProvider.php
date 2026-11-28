@@ -35,6 +35,12 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::requestPasswordResetLinkView(fn () => view('auth.passwords.email'));
+        Fortify::resetPasswordView(fn (Request $request) => view('auth.passwords.reset', [
+            'token' => $request->route('token'),
+            'email' => $request->query('email'),
+        ]));
+        Fortify::confirmPasswordView(fn () => view('auth.passwords.confirm'));
 
         RateLimiter::for('login', function (Request $request) {
             return Limit::perMinute(5)->by($request->email.$request->ip());

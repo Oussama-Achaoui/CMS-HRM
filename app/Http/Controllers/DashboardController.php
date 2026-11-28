@@ -2,36 +2,49 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Http\Requests\UserRequest; 
-use App\Http\Requests\UserEditRequest; 
-use Illuminate\Support\Facades\Session;
-
+use App\Models\Client;
+use App\Models\Employee;
+use App\Models\EmployeeFile;
+use App\Models\Language;
+use App\Models\LeaveRequest;
+use App\Models\Member;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
-
 use App\Models\Testimonial;
-use App\Models\Member;
-use App\Models\Client;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function index(Request $request)
     {
-    	$post_number = Post::with('post_id')->count();
-    	$project_number = Project::with('project_id')->count();
-    	$service_number = Service::with('service_id')->count();
+        $isAdmin = $request->user()->isAdmin();
+        $people = [];
 
-    	$testimonial_number = Testimonial::with('testimonial_id')->count();
-    	$member_number = Member::with('member_id')->count();
-    	$client_number = Client::with('client_id')->count();
-        return view('dashboard.index', compact('post_number', 'project_number', 'service_number', 'testimonial_number', 'member_number', 'client_number'));
+        if ($isAdmin) {
+            $people = [
+                ['label' => 'Employés', 'count' => Employee::count(), 'route' => 'employees.index', 'icon' => 'users', 'description' => 'Ouvrir le répertoire'],
+                ['label' => 'Dossiers du personnel', 'count' => EmployeeFile::count(), 'route' => 'employee-files.index', 'icon' => 'folder-open', 'description' => 'Consulter les documents'],
+                ['label' => 'Demandes de congé', 'count' => LeaveRequest::count(), 'route' => 'leave-requests.index', 'icon' => 'calendar-blank', 'description' => 'Voir les demandes'],
+            ];
+        }
+
+        $content = [
+            ['label' => 'Articles', 'count' => Post::count(), 'route' => 'post.index', 'icon' => 'article'],
+        ];
+
+        if ($isAdmin) {
+            $content = array_merge($content, [
+                ['label' => 'Projets', 'count' => Project::count(), 'route' => 'project.index', 'icon' => 'squares-four'],
+                ['label' => 'Services', 'count' => Service::count(), 'route' => 'service.index', 'icon' => 'briefcase'],
+                ['label' => 'Témoignages', 'count' => Testimonial::count(), 'route' => 'testimonial.index', 'icon' => 'quotes'],
+                ['label' => 'Membres', 'count' => Member::count(), 'route' => 'member.index', 'icon' => 'identification-badge'],
+                ['label' => 'Clients', 'count' => Client::count(), 'route' => 'client.index', 'icon' => 'buildings'],
+            ]);
+        }
+
+        $contentLanguage = Language::where('is_default', 1)->value('code') ?? config('app.locale');
+
+        return view('dashboard.index', compact('people', 'content', 'isAdmin', 'contentLanguage'));
     }
-
 }

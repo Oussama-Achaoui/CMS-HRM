@@ -1,62 +1,31 @@
 @extends('layouts.auth')
 
+@section('title', 'Mot de passe oublié')
+
 @section('content')
-<div class="container">
+    <section class="workspace-login-form workspace-recovery" aria-labelledby="recovery-heading">
+        <a class="workspace-brand" href="{{ route('home') }}">
+            <img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt="">
+            <span>CodeUp<small>CMS et RH</small></span>
+        </a>
+        <h1 id="recovery-heading">Mot de passe oublié ?</h1>
+        <p>Saisissez votre adresse e-mail pour demander un lien de réinitialisation.</p>
 
-    <!-- Outer Row -->
-    <div class="row justify-content-center">
+        @if (session('status'))
+            <p class="workspace-notice" role="status">{{ session('status') }}</p>
+        @endif
 
-        <div class="col-xl-10 col-lg-12 col-md-9">
-
-            <div class="card o-hidden border-0 shadow-lg my-5">
-                <div class="card-body p-0">
-                    <!-- Nested Row within Card Body -->
-                    <div class="row">
-                        <div class="col-lg-6 d-none d-lg-block bg-password-image"></div>
-                        <div class="col-lg-6">
-                            <div class="p-5">
-                                <div class="text-center">
-                                    <h1 class="h4 text-gray-900 mb-2">{{ __('Reset Password') }}</h1>
-                                    <p class="mb-4">We get it, stuff happens. Just enter your email address below
-                                        and we'll send you a link to reset your password!</p>
-                                </div>
-
-                                @if (session('status'))
-                                    <div class="alert alert-success" role="alert">
-                                        {{ session('status') }}
-                                    </div>
-                                @endif
-
-                                <form class="user" method="POST" action="{{ route('password.email') }}">
-                                    @csrf
-                                    <div class="form-group">
-                                        <input id="email" type="email" placeholder="{{ __('E-Mail Address') }}" class="form-control form-control-user @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
-                                        @error('email')
-                                            <span class="invalid-feedback" role="alert">
-                                                <strong>{{ $message }}</strong>
-                                            </span>
-                                        @enderror
-                                    </div>
-                                    <button type="submit" class="btn btn-primary btn-user btn-block">
-                                        {{ __('Send Password Reset Link') }}
-                                    </button>
-                                </form>
-                                <hr>
-                                <div class="text-center">
-                                    <a class="small" href="{{ route('register') }}">Create an Account!</a>
-                                </div>
-                                <div class="text-center">
-                                    <a class="small" href="{{ route('login') }}">Already have an account? Login!</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <form method="post" action="{{ route('password.email') }}">
+            @csrf
+            <div class="workspace-field">
+                <label for="email">Adresse e-mail</label>
+                <input class="workspace-input" id="email" name="email" type="email" value="{{ old('email') }}" autocomplete="email" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                @error('email')
+                    <p id="email-error" class="workspace-error" role="alert">{{ $message }}</p>
+                @enderror
             </div>
-
-        </div>
-
-    </div>
-
-</div>
+            <button class="workspace-button" type="submit">Envoyer le lien</button>
+        </form>
+        <a class="workspace-text-link workspace-login-footer" href="{{ route('login') }}"><i class="ph ph-arrow-left" aria-hidden="true"></i> Retour à la connexion</a>
+    </section>
 @endsection
