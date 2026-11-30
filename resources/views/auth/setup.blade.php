@@ -3,7 +3,7 @@
 
 @section('content')
     <section class="workspace-login-form workspace-recovery">
-        <a class="workspace-brand" href="{{ route('home') }}"><img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt=""><span>CodeUp<small>CMS et RH</small></span></a>
+        <a class="workspace-brand" href="{{ route('home') }}"><img src="{{ asset('images/codeup-logo.png') }}" width="40" height="40" alt=""><span>CodeUp<small>CMS et RH</small></span></a>
         <h1>Votre compte administrateur</h1><p>Créez le premier compte pour publier sur le site et gérer les accès de votre équipe.</p>
         @include('includes.workspace-errors')
         <form class="workspace-form" method="post" action="{{ route('workspace.setup.store') }}">

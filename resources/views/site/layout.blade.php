@@ -13,7 +13,7 @@
     <meta name="description" content="@yield('description', 'CodeUp réunit la publication de votre site et la gestion de vos équipes.')">
     @if ($preview ?? false)<meta name="robots" content="noindex, nofollow">@endif
     <title>@yield('title', 'Accueil') · {{ $siteName }}</title>
-    <link rel="icon" href="{{ asset('images/workspace-mark.png') }}" type="image/png">
+    <link rel="icon" href="{{ asset('images/codeup-favicon.png') }}" type="image/png" sizes="32x32">
     <link rel="stylesheet" href="{{ asset('css/workspace.css') }}">
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
     <link rel="stylesheet" href="{{ asset('css/modules.css') }}">
@@ -23,7 +23,7 @@
     <header class="site-header">
         <div class="site-container site-header-inner">
             <a class="workspace-brand" href="{{ route('home') }}">
-                <img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt="">
+                <img src="{{ asset('images/codeup-logo.png') }}" width="40" height="40" alt="">
                 <span>{{ $siteName }}</span>
             </a>
             <nav class="site-nav" aria-label="Navigation du site">
@@ -50,7 +50,7 @@
     <footer class="site-footer">
         <div class="site-container site-footer-inner">
             <a class="workspace-brand" href="{{ route('home') }}">
-                <img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt="">
+                <img src="{{ asset('images/codeup-logo.png') }}" width="40" height="40" alt="">
                 <span>{{ $siteName }}<small>Site et espace de travail</small></span>
             </a>
             <nav aria-label="Pied de page">

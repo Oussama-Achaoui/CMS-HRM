@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Accès à l’espace de travail') · CodeUp</title>
-    <link rel="icon" href="{{ asset('images/workspace-mark.png') }}" type="image/png">
+    <link rel="icon" href="{{ asset('images/codeup-favicon.png') }}" type="image/png" sizes="32x32">
 
     <link href="{{asset('css/libs/bootstrap4.min.css')}}" rel="stylesheet">
     <link href="{{asset('css/libs/fontawesome.min.css')}}" rel="stylesheet">

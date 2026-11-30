@@ -6,7 +6,7 @@
     <div class="workspace-login">
         <section class="workspace-login-form" aria-labelledby="login-heading">
             <a class="workspace-brand" href="{{ route('home') }}">
-                <img src="{{ asset('images/workspace-mark.png') }}" width="40" height="40" alt="">
+                <img src="{{ asset('images/codeup-logo.png') }}" width="40" height="40" alt="">
                 <span>CodeUp<small>CMS et RH</small></span>
             </a>
 
