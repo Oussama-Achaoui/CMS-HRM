@@ -12,15 +12,11 @@
             <a class="workspace-button" href="{{ route('employees.create') }}"><i class="ph ph-plus" aria-hidden="true"></i> Ajouter un employé</a>
         </header>
 
-        @if (session('success'))
-            <p class="workspace-notice" role="status">{{ session('success') }}</p>
-        @endif
-
         <section class="workspace-directory" aria-label="Répertoire des employés">
             <form class="workspace-search" action="{{ route('employees.index') }}" method="get" role="search">
                 <div>
                     <label for="employee-search">Rechercher un employé</label>
-                    <input class="workspace-input" type="search" id="employee-search" name="q" value="{{ $search }}" maxlength="100" placeholder="Nom, adresse e-mail ou poste">
+                    <input class="workspace-input" type="search" id="employee-search" name="q" value="{{ $search }}" maxlength="100" placeholder="Nom, équipe, adresse e-mail ou poste">
                 </div>
                 <button class="workspace-button" type="submit"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Rechercher</button>
                 @if ($search !== '')

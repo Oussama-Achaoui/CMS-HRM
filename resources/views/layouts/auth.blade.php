@@ -8,11 +8,12 @@
     <meta name="robots" content="noindex">
     <title>@yield('title', 'Accès à l’espace de travail') · CodeUp</title>
     <link rel="icon" href="{{ asset('images/workspace-mark.png') }}" type="image/png">
-    
+
     <link href="{{asset('css/libs/bootstrap4.min.css')}}" rel="stylesheet">
     <link href="{{asset('css/libs/fontawesome.min.css')}}" rel="stylesheet">
     <link href="{{ asset('css/workspace.css') }}" rel="stylesheet">
-    
+    <link href="{{ asset('css/modules.css') }}" rel="stylesheet">
+
 
     @yield('styles')
 
@@ -22,7 +23,7 @@
     <main id="main-content" tabindex="-1">
         @yield('content')
     </main>
-    
+
     <!-- Scripts -->
     <script src="{{ asset('js/libs/jquery.min.js') }}"></script>
     <script src="{{ asset('js/libs/bootstrap.bundle.min.js') }}"></script>

@@ -1,25 +1,16 @@
 <?php
+
 namespace App\Http\Middleware;
+
 use Closure;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 class AdminMiddleware
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next)
     {
-        if(Auth::check()){
-            if(Auth::user()->isAdmin()){
-                return $next($request);
-            } else {
-                return redirect('404');
-            }
-        }
-        return redirect('404');
+        abort_unless($request->user()?->isAdmin(), 403);
+
+        return $next($request);
     }
 }

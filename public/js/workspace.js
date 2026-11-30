@@ -32,6 +32,18 @@ if (navigation && menuButton && backdrop) {
     });
 }
 
+const editorialBody = document.querySelector('.workspace-editor-body');
+document.querySelectorAll('[data-editor-insert]').forEach((control) => {
+    control.addEventListener('click', () => {
+        const tag = control.dataset.editorInsert;
+        const start = editorialBody.selectionStart;
+        const end = editorialBody.selectionEnd;
+        const selected = editorialBody.value.slice(start, end);
+        editorialBody.setRangeText('<' + tag + '>' + selected + '</' + tag + '>', start, end, 'select');
+        editorialBody.focus();
+    });
+});
+
 document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => {
         if (!window.confirm(form.dataset.confirm)) event.preventDefault();

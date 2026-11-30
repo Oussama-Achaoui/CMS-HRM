@@ -30,6 +30,23 @@ return [
 
     'disks' => [
 
+        'employee-documents' => [
+            'driver' => 'local',
+            'root' => env('APP_DOCUMENTS_PATH', storage_path('app/private/documents')),
+            'throw' => true,
+        ],
+
+        'site-media' => [
+            'driver' => 'local',
+            'root' => env('APP_MEDIA_PATH', storage_path('app/site-media')),
+            'throw' => true,
+        ],
+
+        'legacy-employee-documents' => [
+            'driver' => 'local',
+            'root' => storage_path('app/public/employee_files'),
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app'),

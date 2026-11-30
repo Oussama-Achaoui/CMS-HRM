@@ -13,12 +13,17 @@ class EmployeeFile extends Model
         'employee_id',
         'file_type',
         'file_path',
-        // Add other attributes as needed
+        'file_name',
     ];
 
     // Relationships
     public function employee()
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function displayName(): string
+    {
+        return $this->file_name ?: basename($this->file_path);
     }
 }

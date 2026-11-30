@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Employee;
-use \PDF;
-use Illuminate\Support\Facades\DB;
-
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -18,12 +17,12 @@ class EmployeeController extends Controller
 
         foreach (preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $term) {
             $employees->where(function ($query) use ($term) {
-                $pattern = '%' . addcslashes($term, '=%_') . '%';
-
+                $pattern = '%'.addcslashes($term, '=%_').'%';
                 $query->whereRaw("LOWER(first_name) LIKE LOWER(?) ESCAPE '='", [$pattern])
                     ->orWhereRaw("LOWER(last_name) LIKE LOWER(?) ESCAPE '='", [$pattern])
                     ->orWhereRaw("LOWER(email) LIKE LOWER(?) ESCAPE '='", [$pattern])
-                    ->orWhereRaw("LOWER(role) LIKE LOWER(?) ESCAPE '='", [$pattern]);
+                    ->orWhereRaw("LOWER(role) LIKE LOWER(?) ESCAPE '='", [$pattern])
+                    ->orWhereRaw("LOWER(department) LIKE LOWER(?) ESCAPE '='", [$pattern]);
             });
         }
 
@@ -34,55 +33,69 @@ class EmployeeController extends Controller
 
     public function create()
     {
-        return view('employees.create');
+        return view('employees.form', ['employee' => new Employee]);
     }
 
     public function store(Request $request)
     {
-        Employee::create($request->all());
+        Employee::create($this->attributes($request, new Employee));
 
-        return redirect()->route('employees.index')
-            ->with('success', 'La fiche a été créée.');
+        return redirect()->route('employees.index')->with('success', 'La fiche a été créée.');
     }
 
-    public function show($id)
+    public function show(Employee $employee)
     {
-        $employee = Employee::findOrFail($id);
-        return view('employees.show', compact('employee'));
+        return view('employees.show', ['employee' => $employee->load('user')->loadCount('files', 'leaveRequests')]);
     }
 
-    public function edit($id)
+    public function edit(Employee $employee)
     {
-        $employee = Employee::findOrFail($id);
-        return view('employees.edit', compact('employee'));
+        return view('employees.form', compact('employee'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Employee $employee)
     {
-        // Validation logic here...
+        $employee->update($this->attributes($request, $employee));
 
-        $employee = Employee::findOrFail($id);
-        $employee->update($request->all());
-
-        return redirect()->route('employees.index')
-            ->with('success', 'La fiche a été mise à jour.');
+        return redirect()->route('employees.show', $employee)->with('success', 'La fiche a été mise à jour.');
     }
 
-    public function destroy($id)
+    public function destroy(Employee $employee)
     {
-        $employee = Employee::findOrFail($id);
+        if ($employee->files()->exists() || $employee->leaveRequests()->exists() || $employee->user_id) {
+            return redirect()->route('employees.show', $employee)
+                ->withErrors(['employee' => 'Cette fiche contient un historique ou un compte. Vous pouvez la rendre inactive.']);
+        }
+
         $employee->delete();
 
-        return redirect()->route('employees.index')
-            ->with('success', 'La fiche a été supprimée.');
+        return redirect()->route('employees.index')->with('success', 'La fiche a été supprimée.');
     }
 
-    public function exportSinglePDF($id)
+    public function exportSinglePDF(string $id)
     {
         $employee = Employee::findOrFail($id);
 
-        $pdf = PDF::loadView('employees.pdf', compact('employee'));
+        return Pdf::loadView('employees.pdf', compact('employee'))->download('fiche-employe-'.$employee->id.'.pdf');
+    }
 
-        return $pdf->download('business_card_' . $employee->id . '.pdf');
+    private function attributes(Request $request, Employee $employee): array
+    {
+        $email = Rule::unique('employees', 'email');
+        if ($employee->exists) {
+            $email->ignore($employee->id);
+        }
+
+        return $request->validate([
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required', 'email', 'max:180', $email],
+            'phone' => ['required', 'string', 'max:60'],
+            'role' => ['nullable', 'string', 'max:120'],
+            'address' => ['nullable', 'string', 'max:180'],
+            'department' => ['nullable', 'string', 'max:120'],
+            'hired_at' => ['nullable', 'date_format:Y-m-d'],
+            'status' => ['required', Rule::in(['active', 'inactive'])],
+        ]);
     }
 }

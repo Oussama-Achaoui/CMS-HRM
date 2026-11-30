@@ -1,55 +1,43 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\Photo;
 use Illuminate\Http\Request;
-use App\Http\Requests;
-
 
 class AdminMediasController extends Controller
 {
-    //
-    
-
-    public function index(){
-
-        $photos = Photo::latest()->paginate(20);
-        return view('media.index', compact('photos'))->with('i', (request()->input('page', 1) - 1) * 5);
+    public function index()
+    {
+        return view('media.library', ['photos' => Photo::latest()->paginate(18)]);
     }
-    
 
-    public function create(){
-        return view('media.create');
+    public function create()
+    {
+        return redirect()->route('media.index');
     }
-    
 
-    public function store(Request $request){
-        $file = $request->file('file');
-        $name = time() .  $file->getClientOriginalName();
-        $file->move('images/media/', $name);
-        Photo::create(['file'=>$name]);
+    public function store(Request $request)
+    {
+        $request->validate(['file' => ['required', 'file']]);
+        Photo::fromUpload($request->file('file'));
+
+        return redirect()->route('media.index')->with('success', 'L’image a été ajoutée à la médiathèque.');
     }
-    
 
-    public function destroy($id){
-            $photo = Photo::findOrFail($id);
-            $photo->delete();
-    }
-    
-
-    public function deleteMedia(Request $request){
-        if(isset($request->delete_all) && !empty($request->checkBoxArray)){
-            $photos = Photo::findOrFail($request->checkBoxArray);
-            foreach($photos as $photo){
-                $photo->delete();
-                unlink(public_path() .  '/images/media/' . $photo->file );
+    public function destroy(Photo $medium)
+    {
+        foreach (['pages', 'posts', 'projects', 'services', 'settings', 'members', 'clients', 'sliders', 'languages'] as $table) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn($table, 'photo_id')
+                && \Illuminate\Support\Facades\DB::table($table)->where('photo_id', $medium->id)->exists()) {
+                return back()->withErrors(['file' => 'Une rubrique utilise cette image. Retirez-la de cette rubrique avant de la supprimer.']);
             }
-            return redirect()->back()->with('user_success','Image/s deleted successfully!');;
-        } else {
-            return redirect()->back();
         }
+        $medium->delete();
+        if (preg_match('/^[a-z0-9]{40}\.(jpe?g|png|webp|gif)$/i', $medium->file)) {
+            \Illuminate\Support\Facades\Storage::disk('site-media')->delete($medium->file);
+        }
+
+        return redirect()->route('media.index')->with('success', 'L’image a été supprimée.');
     }
-
-
-
-
 }

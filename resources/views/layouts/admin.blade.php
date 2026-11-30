@@ -1,10 +1,11 @@
 @php
     $user = auth()->user();
     $isWorkspaceAdmin = $user->isAdmin();
+    $isEditor = $user->isAuthor();
     $language = \App\Models\Language::where('is_default', 1)->value('code') ?? config('app.locale');
     $localized = ['language' => $language];
     $overview = [
-        ['Vue d’ensemble', 'dashboard.index', 'squares-four', 'dashboard.index'],
+        $isEditor ? ['Vue d’ensemble', 'dashboard.index', 'squares-four', 'dashboard.index'] : ['Mon espace', 'staff.index', 'user-circle', 'staff.*'],
     ];
     $people = [
         ['Employés', 'employees.index', 'users', 'employees.*'],
@@ -16,14 +17,14 @@
         ['Dépenses', 'expenses.index', 'arrow-circle-up-right', 'expenses.*'],
     ];
     $site = [
+        ['Pages', 'page.index', 'files', 'page.*'],
         ['Articles', 'post.index', 'article', 'post.*', $localized],
         ['Catégories d’articles', 'category.index', 'tag', 'category.*', $localized],
         ['Médias', 'media.index', 'image-square', 'media.*'],
     ];
     if ($isWorkspaceAdmin) {
         $site = array_merge($site, [
-            ['Pages', 'page.index', 'files', 'page.*', $localized],
-            ['Modèles de page', 'index-custom', 'layout', 'index-custom', $localized],
+            ['Messages du site', 'messages.index', 'article', 'messages.*'],
             ['Projets', 'project.index', 'stack', 'project.*', $localized],
             ['Catégories de projets', 'project-category.index', 'tag', 'project-category.*', $localized],
             ['Diaporamas', 'slider.index', 'images', 'slider.*', $localized],
@@ -39,7 +40,6 @@
         ['Utilisateurs', 'users.index', 'user-circle', 'users.*'],
         ['Identité du site', 'setting.edit', 'gear', 'setting.*', $localized],
         ['Menus', 'menu.index', 'list-bullets', 'menu.*', $localized],
-        ['En tête et pied de page', 'headerfooter-setting.edit', 'layout', 'headerfooter-setting.*', $localized],
         ['Langues', 'language.index', 'translate', 'language.*'],
     ];
     $showSite = request()->routeIs(...array_column($site, 3));
@@ -58,6 +58,7 @@
     <link rel="stylesheet" href="{{ asset('css/libs/custom-dashboard.css') }}">
     <link rel="stylesheet" href="https://cdn.quilljs.com/1.3.6/quill.snow.css">
     <link rel="stylesheet" href="{{ asset('css/workspace.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/modules.css') }}">
     @yield('styles')
 </head>
 <body id="page-top" class="workspace">
@@ -79,11 +80,13 @@
                     @include('includes.workspace-nav-links', ['links' => $finance])
                 @endif
 
+                @if ($isEditor)
                 <p class="workspace-nav-label">Publication</p>
                 <details @if ($showSite) open @endif>
                     <summary><i class="ph ph-browser" aria-hidden="true"></i><span>Contenu du site</span><i class="ph ph-caret-down workspace-caret" aria-hidden="true"></i></summary>
                     @include('includes.workspace-nav-links', ['links' => $site, 'nested' => true])
                 </details>
+                @endif
                 @if ($isWorkspaceAdmin)
                     <details @if ($showSettings) open @endif>
                         <summary><i class="ph ph-gear" aria-hidden="true"></i><span>Administration</span><i class="ph ph-caret-down workspace-caret" aria-hidden="true"></i></summary>
@@ -107,7 +110,7 @@
                         <i class="ph ph-caret-down" aria-hidden="true"></i>
                     </summary>
                     <div class="workspace-account-menu">
-                        <a href="{{ route('users.edit', $user) }}"><i class="ph ph-user-gear" aria-hidden="true"></i> Modifier le compte</a>
+                        <a href="{{ route('workspace.account') }}"><i class="ph ph-user-gear" aria-hidden="true"></i> Modifier le compte</a>
                         <form action="{{ route('logout') }}" method="post">
                             @csrf
                             <button type="submit"><i class="ph ph-sign-out" aria-hidden="true"></i> Se déconnecter</button>
@@ -117,6 +120,8 @@
             </header>
 
             <main id="main-content" class="workspace-body" tabindex="-1">
+                @if (session('success')) <p class="workspace-notice" role="status">{{ session('success') }}</p> @endif
+                @include('includes.workspace-errors')
                 @yield('content')
             </main>
         </div>

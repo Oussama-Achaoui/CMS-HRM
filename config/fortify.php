@@ -131,15 +131,9 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
-        Features::resetPasswords(),
-        // Features::emailVerification(),
-        Features::updateProfileInformation(),
+    'features' => array_filter([
+        env('APP_PASSWORD_RECOVERY', true) ? Features::resetPasswords() : null,
         Features::updatePasswords(),
-        Features::twoFactorAuthentication([
-            'confirmPassword' => true,
-        ]),
-    ],
+    ]),
 
 ];

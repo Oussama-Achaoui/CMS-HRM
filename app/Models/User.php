@@ -55,9 +55,15 @@ class User extends Authenticatable
      *
      * @var array
      */
-    protected $appends = [
-        'profile_photo_url',
-    ];
+    public function employee()
+    {
+        return $this->hasOne(Employee::class);
+    }
+
+    public function isStaff(): bool
+    {
+        return $this->role?->name === 'employee' && $this->employee?->status === 'active';
+    }
 
     public function isAdmin(){
         if($this->role != NULL) {

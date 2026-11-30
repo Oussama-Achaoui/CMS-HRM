@@ -1,0 +1,77 @@
+* { box-sizing: border-box; }
+.public-site { margin: 0; min-height: 100dvh; display: flex; flex-direction: column; }
+.public-site main { flex: 1; }
+.site-container { width: min(100% - 4rem, 82rem); margin-inline: auto; }
+.site-header { position: relative; z-index: 2; }
+.site-header-inner { margin-top: 1rem; padding: .75rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: #fbfcf8; border: 1px solid var(--line); border-radius: .75rem; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.site-nav a, .site-mobile-nav nav a { display: block; padding: .5rem .75rem; color: var(--muted); text-decoration: none; border-radius: .5rem; font-weight: 500; }
+.site-nav a:hover, .site-nav a[aria-current], .site-mobile-nav nav a:hover, .site-mobile-nav nav a[aria-current] { background: var(--accent-light); color: var(--ink); }
+.site-login { display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .75rem; border: 1px solid var(--line); border-radius: .5rem; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.site-login:hover { background: var(--accent-light); }
+.site-mobile-nav { display: none; }
+.site-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); align-items: center; gap: 3rem; padding-block: 4rem 4rem; }
+.site-hero-copy { max-width: 42.5rem; }
+.site-kicker { display: inline-flex; align-items: center; gap: .5rem; color: var(--accent); font-weight: 600; }
+.site-hero h1, .site-page-heading h1 { margin: 1rem 0 1rem; font-size: clamp(2.25rem, 5vw, 4.5rem); line-height: 1; letter-spacing: -.06em; }
+.site-hero h1 { width: fit-content; background-image: linear-gradient(90deg, #0c1d15, #405948); background-clip: text; -webkit-text-fill-color: transparent; }
+.site-hero p, .site-page-heading p { max-width: 32rem; margin: 0 0 1.5rem; color: var(--muted); font-size: 1.125rem; line-height: 1.75rem; }
+.site-hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; }
+.site-hero-actions .workspace-text-link { padding: .5rem 0; }
+.site-hero-image { margin: 0; padding: .5rem; background: var(--accent-light); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+.site-hero-image img { display: block; width: 100%; height: auto; min-height: 24rem; aspect-ratio: 4 / 3; object-fit: cover; border-radius: .5rem; }
+.site-capabilities { background: var(--accent-dark); padding-block: 3rem; }
+.site-capabilities h2 { color: #fff; }
+.site-section-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .75rem; margin-bottom: 1.5rem; }
+.site-section-heading h2 { margin: 0; font-size: 1.875rem; line-height: 2.25rem; letter-spacing: -.04em; }
+.site-capability-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1rem; }
+.site-capability { padding: 1.5rem; background: #f9faf4; border-radius: .75rem; }
+.site-capability-accent { background: #e6efd7; }
+.site-capability h3 { margin: 1rem 0 .5rem; font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -.025em; }
+.site-capability p { max-width: 29rem; color: var(--muted); }
+.site-content, .site-article { padding-block: 3rem 4rem; }
+.site-page-heading { margin-bottom: 2rem; }
+.site-page-heading h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+.site-list > a, .site-list > article { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem .5rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.site-list a:hover { background: var(--accent-light); }
+.site-list small, .site-list span span { color: var(--muted); display: block; margin-bottom: .25rem; }
+.site-list strong, .site-list h2 { display: block; margin: 0 0 .25rem; font-size: 1.25rem; line-height: 1.75rem; color: var(--ink); }
+.site-list > article .site-prose { margin-top: .5rem; }
+.site-empty, .site-contact-form, .site-faq { padding: 1.5rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface); }
+.site-empty h2, .site-faq h2 { margin-top: 0; font-size: 1.25rem; line-height: 1.75rem; }
+.site-contact-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(16rem, 1fr); align-items: start; gap: 1rem; }
+.site-contact-form .workspace-field { margin-bottom: 1rem; }
+.site-faq details { padding-block: .75rem; border-top: 1px solid var(--line); }
+.site-faq summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; cursor: pointer; }
+.site-faq details div { margin-top: .5rem; }
+.site-article { max-width: 64rem; }
+.site-cover { display: block; width: 100%; max-height: 30rem; object-fit: cover; border-radius: .75rem; margin-bottom: 1.5rem; }
+.site-prose { max-width: 46rem; overflow-wrap: anywhere; font-size: 1rem; line-height: 1.5rem; }
+.site-prose table, .site-prose img { max-width: 100%; }
+.site-prose a { text-decoration: underline; }
+.site-pagination { margin-top: 1rem; }
+.site-pagination ul { list-style: none; display: flex; gap: 1rem; padding: 0; }
+.site-footer { background: var(--subtle); border-top: 1px solid var(--line); }
+.site-footer-inner { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: 2rem; padding-block: 2rem; }
+.site-footer nav { display: flex; gap: .5rem 1rem; flex-wrap: wrap; }
+@media (max-width: 1080px) {
+    .site-container { width: min(100% - 3rem, 82rem); }
+    .site-nav { display: none; }
+    .site-mobile-nav { display: block; }
+    .site-mobile-nav summary { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid var(--line); border-radius: .5rem; cursor: pointer; }
+    .site-mobile-nav nav { position: absolute; inset: auto 1.5rem auto; margin-top: .75rem; display: grid; padding: .75rem; background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; box-shadow: 0 .75rem 1.5rem #253f3412; }
+    .site-login { margin-left: auto; }
+}
+@media (max-width: 767px) {
+    .site-container { width: calc(100% - 2rem); }
+    .site-mobile-nav nav { inset-inline: 1rem; }
+    .site-hero, .site-capability-grid, .site-contact-grid { grid-template-columns: minmax(0, 1fr); }
+    .site-hero { gap: 1.5rem; padding-block: 2.5rem; }
+    .site-hero-image img { min-height: auto; }
+    .site-footer-inner { grid-template-columns: 1fr; gap: 1rem; }
+    .site-header-inner { gap: .5rem; padding: .5rem; }
+    .site-capabilities, .site-content, .site-article { padding-block: 2rem; }
+}
+@media (max-width: 380px) {
+    .site-login { padding-inline: .5rem; font-size: .75rem; }
+}

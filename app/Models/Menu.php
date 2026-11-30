@@ -18,6 +18,16 @@ class Menu extends Model
         'order'
     ];
 
+    public static function isPublicLink(string $url): bool
+    {
+        if (preg_match('/[\x00-\x20\\\\]/', $url)) {
+            return false;
+        }
+
+        return (str_starts_with($url, '/') && !str_starts_with($url, '//'))
+            || (str_starts_with($url, 'https://') && filter_var($url, FILTER_VALIDATE_URL) !== false);
+    }
+
     public function language()
     {
         return $this->belongsTo(Language::class);

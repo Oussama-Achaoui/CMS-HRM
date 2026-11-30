@@ -1,41 +1,22 @@
 @extends('layouts.admin')
+@section('title', 'Fiche employé')
 
 @section('content')
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ clean(trans('niva-backend.show_employee'), ['Attr.EnableID' => true]) }}</h1>
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">{{ clean(trans('niva-backend.show_employee'), ['Attr.EnableID' => true]) }}</h6>
-            </div>
-            <div class="card-body">
-
-                <h1>{{ ucfirst($employee->first_name) }} {{ ucfirst($employee->last_name) }} -
-                    {{ ucfirst($employee->role) }}</h1>
-
-                <p><strong>Téléphone :</strong> {{ $employee->phone }}</p>
-                <p><strong>Email :</strong> {{ $employee->email }}</p>
-                <p><strong>Adresse :</strong> {{ $employee->address }}</p>
-                <!-- Display more details as needed -->
-
-                <a href="{{ route('employees.edit', $employee->id) }}"
-                    class="btn btn-primary">{{ clean(trans('niva-backend.edit'), ['Attr.EnableID' => true]) }}</a>
-                <form action="{{ route('employees.destroy', $employee->id) }}" method="post"
-                    style="display: inline-block;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit"
-                        class="btn btn-danger">{{ clean(trans('niva-backend.delete'), ['Attr.EnableID' => true]) }}</button>
-                </form>
-                <a href="{{ route('employees.export-single', $employee->id) }}"
-                    class="btn btn-success">{{ clean(trans('Download'), ['Attr.EnableID' => true]) }}</a>
-            </div>
-        </div>
-
-    </div>
-    <!-- /.container-fluid -->
+    <header class="workspace-directory-heading">
+        <div><a class="workspace-text-link mb-2" href="{{ route('employees.index') }}"><i class="ph ph-arrow-left" aria-hidden="true"></i> Employés</a><h1>{{ $employee->first_name }} {{ $employee->last_name }}</h1>
+        <p>{{ $employee->role ?: 'Fiche employé' }} @if ($employee->department) · {{ $employee->department }} @endif</p></div>
+        <div class="workspace-form-actions"><a class="workspace-secondary" href="{{ route('employees.export-single', $employee) }}"><i class="ph ph-download-simple" aria-hidden="true"></i> Télécharger le PDF</a><a class="workspace-button" href="{{ route('employees.edit', $employee) }}">Modifier la fiche</a></div>
+    </header>
+    <section class="workspace-panel">
+        <dl class="workspace-details">
+            <div><dt>Adresse e-mail</dt><dd>{{ $employee->email }}</dd></div>
+            <div><dt>Téléphone</dt><dd>{{ $employee->phone }}</dd></div>
+            <div><dt>Adresse</dt><dd>{{ $employee->address ?: '—' }}</dd></div>
+            <div><dt>Embauche</dt><dd>{{ $employee->hired_at?->format('d/m/Y') ?? '—' }}</dd></div>
+            <div><dt>Statut</dt><dd><span class="workspace-status" data-status="{{ $employee->status }}">{{ $employee->status === 'active' ? 'Actif' : 'Inactif' }}</span></dd></div>
+            <div><dt>Compte lié</dt><dd>{{ $employee->user?->email ?? 'Aucun compte' }}</dd></div>
+            <div><dt>Documents</dt><dd>{{ $employee->files_count }}</dd></div>
+            <div><dt>Demandes de congé</dt><dd>{{ $employee->leave_requests_count }}</dd></div>
+        </dl>
+    </section>
 @endsection
