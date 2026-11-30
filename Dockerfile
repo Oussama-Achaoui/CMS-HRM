@@ -5,7 +5,8 @@ FROM php:8.4-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libicu-dev libzip-dev libpng-dev libpq-dev \
     && docker-php-ext-install -j"$(nproc)" intl zip gd pdo_mysql pdo_pgsql \
-    && a2enmod rewrite headers \
+    && a2dismod -f mpm_event mpm_worker \
+    && a2enmod mpm_prefork rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
