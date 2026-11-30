@@ -2,6 +2,10 @@
 
 CodeUp combines a French-language public website, a content management workspace, and a staff portal. It runs on Laravel 13 with PHP 8.4 and uses server-rendered Blade views.
 
+## Try the public demo
+
+Open /demo from the public site to try the team workspace. The staff, HR, and publishing views use fictional records and save edits in your browser. The demo runs without sign-in or a database connection. Use the menu next to the profile to reset the sample records.
+
 ## What is included
 
 - Public homepage, services, portfolio, offers, journal, published pages, and contact form.

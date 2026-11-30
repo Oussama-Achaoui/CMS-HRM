@@ -48,7 +48,7 @@
             @if (Route::has('register'))
                 <p class="workspace-login-footer">Vous découvrez CodeUp ? <a href="{{ route('register') }}">Créer un compte</a></p>
             @else
-                <a class="workspace-text-link workspace-login-footer" href="{{ route('home') }}"><i class="ph ph-arrow-left" aria-hidden="true"></i> Retour au site</a>
+                <p class="workspace-login-footer"><a href="{{ route('demo') }}">Essayer la démo</a> · <a href="{{ route('home') }}">Retour au site</a></p>
             @endif
         </section>
 

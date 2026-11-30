@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers as Web;
 
 Route::get('/', [Web\PublicSiteController::class, 'home'])->name('home');
+Route::redirect('/demo', '/demo/index.html')->name('demo');
 Route::get('/up', fn () => response('OK'))->name('health');
 Route::get('/about-us', [Web\PublicSiteController::class, 'about'])->name('about');
 foreach (['services', 'portfolio', 'pricing', 'blog'] as $collection) {

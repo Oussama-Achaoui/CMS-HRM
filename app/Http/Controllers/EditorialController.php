@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 
 class EditorialController extends Controller
 {
-    private const RESERVED_SLUGS = ['admin', 'dashboard', 'login', 'logout', 'register', 'setup', 'up', 'contact', 'blog', 'portfolio', 'pricing', 'services', 'about-us', 'forgot-password', 'reset-password', 'storage'];
+    private const RESERVED_SLUGS = ['admin', 'dashboard', 'demo', 'login', 'logout', 'register', 'setup', 'up', 'contact', 'blog', 'portfolio', 'pricing', 'services', 'about-us', 'forgot-password', 'reset-password', 'storage'];
 
     public function index(Request $request)
     {

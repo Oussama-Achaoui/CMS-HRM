@@ -32,7 +32,7 @@
                 @endforeach
                 @foreach ($extraLinks as $link)<a href="{{ $link->link }}">{{ $link->name }}</a>@endforeach
             </nav>
-            <a class="site-login" href="{{ auth()->check() ? route('dashboard.index') : route('login') }}">
+            <a class="site-login" href="{{ auth()->check() ? route('dashboard.index') : route('demo') }}">
                 <i class="ph ph-user-circle" aria-hidden="true"></i> <span>Espace équipe</span>
             </a>
             <details class="site-mobile-nav">
@@ -56,6 +56,7 @@
             <nav aria-label="Pied de page">
                 <a href="{{ route('pricing') }}">Offres</a>
                 <a href="{{ route('contact') }}">Contact</a>
+                @guest <a href="{{ route('login') }}">Connexion</a> @endguest
                 @foreach ($publicPages as $page)
                     <a href="{{ route('site.page', $page->slug) }}">{{ $page->title }}</a>
                 @endforeach

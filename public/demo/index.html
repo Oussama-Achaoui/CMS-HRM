@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Essayez l’espace équipe CodeUp avec des données fictives.">
+    <title>Espace équipe · Démo CodeUp</title>
+    <link rel="icon" href="/images/workspace-mark.png" type="image/png">
+    <link rel="stylesheet" href="/css/workspace.css">
+    <link rel="stylesheet" href="/css/modules.css">
+    <link rel="stylesheet" href="/demo/demo.css">
+    <script src="/js/workspace.js" defer></script>
+    <script src="/demo/demo.js" defer></script>
+</head>
+<body class="workspace demo">
+    <a class="workspace-skip" href="#demo-main">Aller au contenu</a>
+    <div class="workspace-shell">
+        <aside class="workspace-sidebar" id="workspace-navigation">
+            <a class="workspace-brand" href="#equipe">
+                <img src="/images/workspace-mark.png" width="40" height="40" alt="">
+                <span>CodeUp<small>Espace équipe</small></span>
+            </a>
+            <nav class="workspace-nav" aria-label="Navigation de la démo">
+                <p class="workspace-nav-label">Collaborateur</p>
+                <ul class="workspace-nav-list">
+                    <li><a href="#equipe" aria-current="page"><i class="ph ph-squares-four" aria-hidden="true"></i> Mon espace</a></li>
+                    <li><a href="#conges"><i class="ph ph-calendar-blank" aria-hidden="true"></i> Mes congés</a></li>
+                    <li><a href="#documents"><i class="ph ph-folder-open" aria-hidden="true"></i> Mes documents</a></li>
+                </ul>
+                <p class="workspace-nav-label">Ressources humaines</p>
+                <ul class="workspace-nav-list">
+                    <li><a href="#rh"><i class="ph ph-users" aria-hidden="true"></i> Répertoire</a></li>
+                    <li><a href="#demandes"><i class="ph ph-calendar-plus" aria-hidden="true"></i> Demandes d’équipe</a></li>
+                    <li><a href="#dossiers"><i class="ph ph-files" aria-hidden="true"></i> Dossiers du personnel</a></li>
+                </ul>
+                <p class="workspace-nav-label">Publication</p>
+                <ul class="workspace-nav-list">
+                    <li><a href="#publication"><i class="ph ph-article" aria-hidden="true"></i> Pages et articles</a></li>
+                    <li><a href="#site"><i class="ph ph-browser" aria-hidden="true"></i> Site de démo</a></li>
+                </ul>
+            </nav>
+            <a class="workspace-sidebar-footer" href="/"><i class="ph ph-arrow-left" aria-hidden="true"></i> Retour au site CodeUp</a>
+        </aside>
+        <button class="workspace-backdrop" type="button" aria-label="Fermer la navigation" tabindex="-1" hidden></button>
+        <div class="workspace-main">
+            <header class="workspace-topbar">
+                <button class="workspace-menu-button" type="button" aria-controls="workspace-navigation" aria-expanded="false" aria-label="Ouvrir la navigation"><i class="ph ph-list" aria-hidden="true"></i></button>
+                <div class="demo-breadcrumb"><span>Démo CodeUp</span><i class="ph ph-caret-right" aria-hidden="true"></i><strong id="demo-location">Mon espace</strong></div>
+                <details class="workspace-account">
+                    <summary aria-label="Options de la démo"><span class="workspace-avatar" aria-hidden="true">NA</span><span class="workspace-account-name">Nora Amrani</span><i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+                    <div class="workspace-account-menu">
+                        <a href="/login"><i class="ph ph-user-circle" aria-hidden="true"></i> Connexion</a>
+                        <button type="button" data-action="reset"><i class="ph ph-gear" aria-hidden="true"></i> Réinitialiser la démo</button>
+                    </div>
+                </details>
+            </header>
+            <main id="demo-main" class="workspace-body demo-main" tabindex="-1">
+                <p class="demo-context"><span class="demo-example">Démo</span><span id="demo-storage">Données fictives. Les modifications restent dans ce navigateur.</span></p>
+                <div id="demo-status" class="workspace-notice" role="status" aria-live="polite" hidden></div>
+                <div id="demo-view">
+                    <noscript><h1>Mon espace</h1><p>Activez JavaScript pour utiliser la démo interactive de CodeUp.</p></noscript>
+                </div>
+            </main>
+        </div>
+    </div>
+    <dialog id="demo-dialog" aria-labelledby="demo-dialog-title">
+        <div id="demo-dialog-content"></div>
+    </dialog>
+</body>
+</html>

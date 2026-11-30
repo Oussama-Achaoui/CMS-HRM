@@ -11,6 +11,9 @@
     root * /app/public
     encode zstd gzip
 
+    @demo path /demo /demo/
+    redir @demo /demo/index.html 302
+
     @private_files path /storage/employee_files /storage/employee_files/*
     respond @private_files 404
 

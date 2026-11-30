@@ -8,7 +8,7 @@
             <h1>{{ $intro?->about_title ? strip_tags($intro->about_title) : 'Votre site et vos équipes au même endroit.' }}</h1>
             <p>{{ $intro?->about_description ? strip_tags($intro->about_description) : 'Publiez les contenus de votre organisation et donnez à vos équipes un espace pour gérer leurs congés et leurs documents.' }}</p>
             <div class="site-hero-actions">
-                <a class="workspace-button" href="{{ auth()->check() ? route('dashboard.index') : route('login') }}">Accéder à l’espace <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
+                <a class="workspace-button" href="{{ auth()->check() ? route('dashboard.index') : route('demo') }}">{{ auth()->check() ? 'Accéder à l’espace' : 'Essayer la démo' }} <i class="ph ph-arrow-up-right" aria-hidden="true"></i></a>
                 <a class="workspace-text-link" href="{{ route('contact') }}">Contacter CodeUp <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
             </div>
         </div>
@@ -33,7 +33,7 @@
                     <span class="workspace-icon"><i class="ph ph-users" aria-hidden="true"></i></span>
                     <h3>Un espace pour vos équipes</h3>
                     <p>Centralisez les fiches et les documents du personnel. Les employés suivent leurs demandes de congé depuis leur compte.</p>
-                    <a class="workspace-text-link" href="{{ route('login') }}">Se connecter <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
+                    <a class="workspace-text-link" href="{{ route('demo') }}">Explorer l’espace équipe <i class="ph ph-arrow-right" aria-hidden="true"></i></a>
                 </article>
             </div>
         </div>
