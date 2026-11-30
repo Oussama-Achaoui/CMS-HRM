@@ -40,11 +40,11 @@ To give an editor access, create an account with the Éditeur role. Editors can 
 
 ## Deploy and maintain
 
-The Dockerfile serves Laravel through Apache. Set APP_URL to the public HTTPS URL, APP_KEY to a unique Laravel key, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true. The startup script runs idempotent migrations and seeds. Set APP_SETUP_TOKEN only for the first setup. For a single replica, mount a persistent volume at /data. Back up the database, private documents, and public media together. MySQL or PostgreSQL can also be configured through the standard Laravel database environment variables.
+The Dockerfile serves Laravel through FrankenPHP. Set APP_URL to the public HTTPS URL, APP_KEY to a unique Laravel key, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true. The startup script runs idempotent migrations and seeds. Set APP_SETUP_TOKEN only for the first setup. For a single replica, mount a persistent volume at /data. Back up the database, private documents, and public media together. MySQL or PostgreSQL can also be configured through the standard Laravel database environment variables.
 
 Set APP_PASSWORD_RECOVERY=false until an SMTP provider is configured. After configuring the mail variables from config/mail.php, enable recovery with APP_PASSWORD_RECOVERY=true. Administrators can change passwords for accounts from the Users screen.
 
-When upgrading an existing install, back up its database and files before running migrations. Existing pages and articles keep their public visibility. Previously uploaded personnel documents remain readable from the authenticated download route when their original files are retained in storage/app/public/employee_files. The supplied Apache configuration blocks direct access to that path. Other web servers should apply the same rule before deployment.
+When upgrading an existing install, back up its database and files before running migrations. Existing pages and articles keep their public visibility. Previously uploaded personnel documents remain readable from the authenticated download route when their original files are retained in storage/app/public/employee_files. The supplied Caddy configuration blocks direct access to that path. Other web servers should apply the same rule before deployment.
 
 ## Verification
 

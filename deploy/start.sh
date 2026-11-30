@@ -17,4 +17,4 @@ fi
 install -d -o www-data -g www-data -m 750 "$APP_MEDIA_PATH" "$APP_DOCUMENTS_PATH"
 
 su -s /bin/sh www-data -c 'php artisan migrate --force && php artisan db:seed --force && php artisan view:cache'
-exec apache2-foreground
+exec su -s /bin/sh www-data -c 'exec frankenphp run --config /etc/frankenphp/Caddyfile --adapter caddyfile'

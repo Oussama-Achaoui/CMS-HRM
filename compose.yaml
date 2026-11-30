@@ -9,7 +9,7 @@ services:
       DB_DATABASE: /data/database.sqlite
       SESSION_SECURE_COOKIE: "false"
     ports:
-      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8080:8080"
     volumes:
       - codeup-data:/data
 
