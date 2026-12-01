@@ -1,0 +1,27 @@
+{
+    admin off
+    auto_https off
+    persist_config off
+    frankenphp {
+        num_threads 4
+    }
+}
+
+:8080 {
+    root * /app/public
+    encode zstd gzip
+
+    @demo path /demo /demo/
+    redir @demo /demo/index.html 302
+
+    @private_files path /storage/employee_files /storage/employee_files/*
+    respond @private_files 404
+
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options SAMEORIGIN
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    php_server
+}

@@ -16,7 +16,18 @@ class Employee extends Model
         'phone',
         'address',
         'role',
+        'department',
+        'hired_at',
+        'status',
+        'user_id',
     ];
+
+    protected $casts = ['hired_at' => 'date'];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     // Relationships
     public function files()

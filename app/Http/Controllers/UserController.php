@@ -2,163 +2,105 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Employee;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
-use App\Http\Requests\UserRequest; 
-use App\Http\Requests\UserEditRequest; 
-use App\Models\Role;
-use App\Models\Photo;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+    public const ROLES = ['administrator' => 'Administrateur', 'author' => 'Éditeur', 'employee' => 'Employé'];
+
     public function index()
     {
-        $users = User::latest()->paginate(5);
-
-        
-
-        return view('users.index', compact('users'))
-            ->with('i', (request()->input('page', 1) - 1) * 5);
+        return view('accounts.index', ['users' => User::with('role', 'employee')->orderBy('name')->paginate(15)]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
     public function create()
     {
-        $roles = DB::select('select * from roles');
-        return view('users.create', compact('roles'));
+        return $this->form(new User);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(UserRequest $request)
-    {
-
-        if(trim($request->password) == '') {
-            $input = $request->except('password'); //pass everything excerpt the pass field
-        } else {
-            $input = $request->all();
-            $input['password'] = bcrypt($request->password);
-        }
-
-        if ($file = $request->file('photo_id')) {
-            
-            $name = time() . $file->getClientOriginalName();
-
-            $file->move('images/media/', $name);
-
-            $photo = Photo::create(['file'=>$name]);
-
-            $input['photo_id'] = $photo->id;
-        }
-
-
-        User::create($input);
-
-        return redirect('/admin/users/create')->with('user_success','User created successfully!');
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function show(User $user)
-    {
-        return view('users.show', compact('user'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
     public function edit(User $user)
     {
-        $roles = DB::select('select * from roles');
-        return view('users.edit', compact('user', 'roles'));
+        return $this->form($user);
     }
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\user  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function update(UserEditRequest $request, User $user)
+
+    public function store(Request $request)
     {
-        if(trim($request->password) == '') {
-            $input = $request->except('password'); //pass everything excerpt the pass field
-        } else {
-            $input = $request->all();
-            $input['password'] = bcrypt($request->password);
-        }
-     
-        if ($file = $request->file('photo_id')) {
-            
-            $name = time() . $file->getClientOriginalName();
-
-            $file->move('images/media/', $name);
-
-            $photo = Photo::create(['file'=>$name]);
-
-            $input['photo_id'] = $photo->id;
-        }
-
-        $user->update($input);
-
-        return back()->with('user_success','User updated successfully!');
+        return $this->save($request, new User);
     }
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  \App\Models\User  $user
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy(User $user)
+
+    public function update(Request $request, User $user)
     {
+        return $this->save($request, $user);
+    }
+
+    public function destroy(Request $request, User $user)
+    {
+        abort_if($request->user()->is($user), 409);
+        if ($user->pages()->exists() || $user->projects()->exists()) {
+            return back()->withErrors(['user' => 'Transférez d’abord les pages et projets associés à ce compte.']);
+        }
         $user->delete();
 
-        return redirect('/admin/users');
+        return redirect()->route('users.index')->with('success', 'Le compte a été supprimé.');
     }
 
-    public function delete_users(Request $request, User $user) {
+    private function form(User $user)
+    {
+        return view('accounts.form', [
+            'account' => $user->load('role', 'employee'),
+            'employees' => Employee::where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $user->id))
+                ->orderBy('last_name')->get(),
+        ]);
+    }
 
+    private function save(Request $request, User $user)
+    {
+        $email = Rule::unique('users', 'email');
+        if ($user->exists) {
+            $email->ignore($user->id);
+        }
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:180', $email],
+            'role' => ['required', Rule::in(array_keys(self::ROLES))],
+            'employee_id' => ['nullable', 'required_if:role,employee', 'exists:employees,id'],
+            'password' => [$user->exists ? 'nullable' : 'required', 'confirmed', Password::min(12)],
+        ]);
+        abort_if($request->user()->is($user) && $data['role'] !== 'administrator', 409);
 
-        if(isset($request->delete_all) && !empty($request->checkbox_array)) {
-            $users = User::findOrFail($request->checkbox_array);
-            foreach ($users as $user) {
-                if($user->id != $request->current_user){
-                    $user->delete();
+        DB::transaction(function () use ($data, $user) {
+            $employee = null;
+            if ($data['role'] === 'employee') {
+                $employee = Employee::lockForUpdate()->findOrFail($data['employee_id']);
+                if ($employee->user_id && (int) $employee->user_id !== $user->id) {
+                    throw ValidationException::withMessages(['employee_id' => 'Cette fiche est déjà liée à un compte.']);
                 }
             }
-            return back()->with('user_success','User/s deleted successfully! The current user can\'t be deleted!');
-        } else {
-            return redirect('/admin/users');
-        }
+            $role = Role::firstOrCreate(['name' => $data['role']]);
+            $user->fill(['name' => $data['name'], 'email' => $data['email'], 'role_id' => $role->id]);
+            if (!empty($data['password'])) {
+                $user->password = Hash::make($data['password']);
+            }
+            $user->save();
 
-        $users = User::findOrFail($request->checkbox_array);
-        foreach ($users as $user) {
-            $user->delete();
-        }
+            $unlinked = Employee::where('user_id', $user->id);
+            if ($employee) {
+                $unlinked->whereKeyNot($employee->id);
+            }
+            $unlinked->update(['user_id' => null]);
+            if ($employee) {
+                $employee->update(['user_id' => $user->id]);
+            }
+        });
 
-        return redirect('/admin/users');
-        //return 'works';
+        return redirect()->route('users.index')->with('success', 'Le compte a été enregistré.');
     }
 }

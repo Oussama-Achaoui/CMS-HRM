@@ -11,6 +11,12 @@ class AuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_private_pages_redirect_browser_guests_to_login(): void
+    {
+        $this->get('/dashboard')->assertRedirect('/login');
+        $this->getJson('/dashboard')->assertUnauthorized();
+    }
+
     public function test_login_screen_can_be_rendered()
     {
         $response = $this->get('/login');

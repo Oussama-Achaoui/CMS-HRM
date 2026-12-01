@@ -9,6 +9,20 @@ class LeaveRequest extends Model
 {
     use HasFactory;
 
+    public const STATUSES = [
+        'pending' => 'En attente',
+        'approved' => 'Approuvée',
+        'rejected' => 'Refusée',
+        'cancelled' => 'Annulée',
+    ];
+
+    protected $casts = ['start_date' => 'date', 'end_date' => 'date', 'decided_at' => 'datetime'];
+
+    public function decidedBy()
+    {
+        return $this->belongsTo(User::class, 'decided_by');
+    }
+
     protected $fillable = [
         'employee_id',
         'start_date',

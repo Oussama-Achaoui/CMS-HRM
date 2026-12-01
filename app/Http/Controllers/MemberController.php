@@ -37,11 +37,7 @@ class MemberController extends Controller
 
         if ($file = $request->file('photo_id')) {
             
-            $name = time() . $file->getClientOriginalName();
-
-            $file->move('images/media/', $name);
-
-            $photo = Photo::create(['file'=>$name]);
+            $photo = Photo::fromUpload($file);
 
             $input['photo_id'] = $photo->id;
         }
@@ -71,11 +67,7 @@ class MemberController extends Controller
 
         if ($file = $request->file('photo_id')) {
             
-            $name = time() . $file->getClientOriginalName();
-
-            $file->move('images/media/', $name);
-
-            $photo = Photo::create(['file'=>$name]);
+            $photo = Photo::fromUpload($file);
 
             $input['photo_id'] = $photo->id;
         }

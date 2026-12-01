@@ -1,180 +1,117 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Controllers\SocialController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\AdminMediasController;
-use App\Http\Controllers\SettingController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MenuController;
-use App\Http\Controllers\SliderController;
-use App\Http\Controllers\ServiceController;
-use App\Http\Controllers\TestimonialController;
-use App\Http\Controllers\ClientController;
-use App\Http\Controllers\ProjectController;
-use App\Http\Controllers\MemberController;
-use App\Http\Controllers\PricingController;
-use App\Http\Controllers\PostController;
-use App\Http\Controllers\LanguageController;
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\ProjectCategoryController;
-use App\Http\Controllers\PageController;
-use App\Http\Controllers\HomeSettingController;
-use App\Http\Controllers\AboutSettingController;
-use App\Http\Controllers\PortfolioSettingController;
-use App\Http\Controllers\PricingSettingController;
-use App\Http\Controllers\BlogSettingController;
-use App\Http\Controllers\ContactSettingController;
-use App\Http\Controllers\HeaderFooterSettingController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\EmployeeController;
-use App\Http\Controllers\EmployeeFileController;
-use App\Http\Controllers\LeaveRequestController;
-use App\Http\Controllers\IncomeController;
-use App\Http\Controllers\ExpenseController;
-use App\Http\Controllers\FaqsController;
+use App\Http\Controllers as Web;
 
-/*
-|----------------------------use App\Models\Language;
-use Illuminate\Support\Facades\Auth;
+Route::get('/', [Web\PublicSiteController::class, 'home'])->name('home');
+Route::redirect('/demo', '/demo/index.html')->name('demo');
+Route::get('/up', fn () => response('OK'))->name('health');
+Route::get('/about-us', [Web\PublicSiteController::class, 'about'])->name('about');
+foreach (['services', 'portfolio', 'pricing', 'blog'] as $collection) {
+    Route::get('/'.$collection, [Web\PublicSiteController::class, 'collection'])->name($collection);
+}
+Route::get('/contact', [Web\PublicSiteController::class, 'contact'])->name('contact');
+Route::post('/contact', [Web\PublicSiteController::class, 'sendContact'])->middleware('throttle:5,1')->name('contactPost');
+Route::get('/changelanguage/{lang}', [Web\PublicSiteController::class, 'language'])->name('changeLanguage');
+Route::get('/images/media/{filename}', Web\SiteImageController::class)
+    ->where('filename', '[A-Za-z0-9]{40}\.(jpg|jpeg|png|webp|gif)')->name('site.image');
+Route::get('/setup', [Web\WorkspaceSetupController::class, 'show'])->name('workspace.setup');
+Route::post('/setup', [Web\WorkspaceSetupController::class, 'store'])->middleware('throttle:5,1')->name('workspace.setup.store');
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-
-
-
-// Route::get('/langtest', function () { echo Language::all();; })->name('home');
-Route::get('/', [HomeController::class, 'index'])->name('home');
-    
-
-    Auth::routes();
-      
-    Route::get('/changelanguage/{lang}', [HomeController::class, 'changeLanguage'])->name('changeLanguage');
-    
-    Route::get('/about-us', [HomeController::class, 'about'])->name('about');
-    Route::get('/services', [HomeController::class, 'services'])->name('services');
-    Route::get('/portfolio', [HomeController::class, 'portfolio'])->name('portfolio');
-    Route::get('/pricing', [HomeController::class, 'pricing'])->name('pricing');
-    Route::get('/blog', [HomeController::class, 'blog'])->name('blog');
-    Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
-    Route::post('/contact', [HomeController::class, 'contactPost'])->name('contactPost');
-
-    Route::get('auth/facebook', [SocialController::class, 'facebookRedirect']);
-
-    Route::get('auth/facebook/callback', [SocialController::class, 'loginWithFacebook']);
-
-
-
-Route::middleware(['author'])->group(function () {
-    Route::get('/admin', [DashboardController::class, 'index'])->name('dashboard.index');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
-
-    Route::resource('admin/users', UserController::class);
-
-    Route::resource('admin/media', AdminMediasController::class);
-    Route::delete('/delete/media', [AdminMediasController::class, 'deleteMedia'])->name('delete.media');
-
-    Route::resource('admin/post', PostController::class);
-    Route::delete('/delete/post', [PostController::class, 'delete_post'])->name('delete.post');
-
-    Route::resource('admin/category', CategoryController::class);
-    Route::delete('/delete/category', [CategoryController::class, 'delete_category'])->name('delete.category');
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [Web\DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/admin', fn () => redirect()->route('dashboard.index'));
+    Route::view('/account', 'auth.account')->name('workspace.account');
 });
 
-
-Route::middleware(['admin'])->group(function () {
-
-
-    Route::delete('/delete/users', [UserController::class, 'delete_users'])->name('delete.users');
-    
-    Route::resource('admin/menu', MenuController::class);
-    Route::delete('/delete/menu', [MenuController::class, 'delete_menu'])->name('delete.menu');
-
-    Route::resource('admin/slider', SliderController::class);
-    Route::delete('/delete/slider', [SliderController::class, 'delete_slider'])->name('delete.slider');
-
-    Route::resource('admin/service', ServiceController::class);
-    Route::delete('/delete/service', [ServiceController::class, 'delete_service'])->name('delete.service');
-
-    Route::resource('admin/testimonial', TestimonialController::class);
-    Route::delete('/delete/testimonial', [TestimonialController::class, 'delete_testimonial'])->name('delete.testimonial');
-
-    Route::resource('admin/client', ClientController::class);
-    Route::delete('/delete/client', [ClientController::class, 'delete_client'])->name('delete.client');
-
-    Route::resource('admin/member', MemberController::class);
-    Route::delete('/delete/member', [MemberController::class, 'delete_member'])->name('delete.member');
-    
-    Route::resource('admin/pricing', PricingController::class);
-    Route::delete('/delete/pricing', [PricingController::class, 'delete_pricing'])->name('delete.pricing');
-
-    Route::resource('admin/project', ProjectController::class);
-    Route::delete('/delete/project', [ProjectController::class, 'delete_project'])->name('delete.project');
-
-    Route::resource('admin/language', LanguageController::class);
-    Route::delete('/delete/language', [LanguageController::class, 'delete_language'])->name('delete.language');
-
-    Route::resource('admin/project-category', ProjectCategoryController::class);
-    Route::delete('/delete/project-category', [ProjectCategoryController::class, 'delete_project_category'])->name('delete.project-category');
-
-    Route::resource('admin/page', PageController::class);
-    Route::delete('/delete/page', [PageController::class, 'delete_page'])->name('delete.page');
-    Route::get('admin/custom-page', [PageController::class, 'index_custom'])->name('index-custom');
-
-    Route::get('admin/home-settings', [HomeSettingController::class, 'edit'])->name('home-setting.edit');
-    Route::put('admin/home-settings/{langid}/update', [HomeSettingController::class, 'update'])->name('home-setting.update');
-
-    Route::get('admin/about-settings', [AboutSettingController::class, 'edit'])->name('about-setting.edit');
-    Route::put('admin/about-settings/{langid}/update', [AboutSettingController::class, 'update'])->name('about-setting.update');
-
-    Route::get('admin/portfolio-settings', [PortfolioSettingController::class, 'edit'])->name('portfolio-setting.edit');
-    Route::put('admin/portfolio-settings/{langid}/update', [PortfolioSettingController::class, 'update'])->name('portfolio-setting.update');
-
-    Route::get('admin/pricing-settings', [PricingSettingController::class, 'edit'])->name('pricing-setting.edit');
-    Route::put('admin/pricing-settings/{langid}/update', [PricingSettingController::class, 'update'])->name('pricing-setting.update');
-
-    Route::get('admin/blog-settings', [BlogSettingController::class, 'edit'])->name('blog-setting.edit');
-    Route::put('admin/blog-settings/{langid}/update', [BlogSettingController::class, 'update'])->name('blog-setting.update');
-
-    Route::get('admin/contact-settings', [ContactSettingController::class, 'edit'])->name('contact-setting.edit');
-    Route::put('admin/contact-settings/{langid}/update', [ContactSettingController::class, 'update'])->name('contact-setting.update');
-
-    Route::get('admin/header-footer-settings', [HeaderFooterSettingController::class, 'edit'])->name('headerfooter-setting.edit');
-    Route::put('admin/header-footer-settings/{langid}/update', [HeaderFooterSettingController::class, 'update'])->name('headerfooter-setting.update');
-
-    Route::get('admin/settings', [SettingController::class, 'edit'])->name('setting.edit');
-    Route::put('admin/settings/{langid}/update', [SettingController::class, 'update'])->name('setting.update');
-
-    Route::resource('admin/employees', EmployeeController::class);
-    Route::get('admin/employees/export/{id}', [EmployeeController::class, 'exportSinglePDF'])->name('employees.export-single');
-    
-    Route::resource('admin/employee-files', EmployeeFileController::class);
-    Route::get('employee-files/{id}/download', [EmployeeFileController::class, 'download'])->name('employee-files.download');
-
-    Route::resource('admin/leave-requests', LeaveRequestController::class);
-
-    Route::resource('admin/incomes', IncomeController::class);
-    
-    Route::resource('admin/expenses', ExpenseController::class);
-
-    Route::resource('admin/faqs', FaqsController::class);
-
+Route::middleware(['auth', 'staff'])->prefix('mon-espace')->name('staff.')->group(function () {
+    Route::get('/', [Web\StaffController::class, 'index'])->name('index');
+    Route::post('/conges', [Web\StaffController::class, 'leave'])->name('leave');
+    Route::patch('/conges/{leaveRequest}/cancel', [Web\StaffController::class, 'cancelLeave'])->name('leave.cancel');
+    Route::get('/documents/{employeeFile}', [Web\EmployeeFileController::class, 'download'])->name('files.download');
 });
 
+Route::middleware(['auth', 'author'])->group(function () {
+    Route::resource('admin/media', Web\AdminMediasController::class)->only(['index', 'create', 'store', 'destroy']);
+    Route::resource('admin/category', Web\CategoryController::class)->except(['show', 'create']);
+    Route::delete('/delete/category', [Web\CategoryController::class, 'delete_category'])->name('delete.category');
 
-Route::middleware(['XSS'])->group(function () { 
-    Route::get('/post/{slug}',  [PostController::class, 'show_slug']);
-    Route::get('/project/{slug}',  [ProjectController::class, 'show_slug']);
-    Route::get('/{slug}',  [PageController::class, 'show_slug']);
+    foreach (['page', 'post'] as $section) {
+        Route::prefix('admin/'.$section)->name($section.'.')->group(function () use ($section) {
+            Route::get('/', [Web\EditorialController::class, 'index'])->defaults('section', $section)->name('index');
+            Route::get('/create', [Web\EditorialController::class, 'create'])->defaults('section', $section)->name('create');
+            Route::post('/', [Web\EditorialController::class, 'store'])->defaults('section', $section)->name('store');
+            Route::get('/{entry}/edit', [Web\EditorialController::class, 'edit'])->defaults('section', $section)->name('edit');
+            Route::get('/{entry}/preview', [Web\EditorialController::class, 'preview'])->defaults('section', $section)->name('preview');
+            Route::put('/{entry}', [Web\EditorialController::class, 'update'])->defaults('section', $section)->name('update');
+            Route::delete('/{entry}', [Web\EditorialController::class, 'destroy'])->defaults('section', $section)->name('destroy');
+        });
+    }
 });
 
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('admin/users', Web\UserController::class)->except('show');
+    Route::get('/admin/messages', [Web\ContactInboxController::class, 'index'])->name('messages.index');
+    Route::patch('/admin/messages/{message}/read', [Web\ContactInboxController::class, 'read'])->name('messages.read');
 
+    Route::resources([
+        'admin/menu' => Web\MenuController::class,
+        'admin/slider' => Web\SliderController::class,
+        'admin/service' => Web\ServiceController::class,
+        'admin/testimonial' => Web\TestimonialController::class,
+        'admin/client' => Web\ClientController::class,
+        'admin/member' => Web\MemberController::class,
+        'admin/pricing' => Web\PricingController::class,
+        'admin/project' => Web\ProjectController::class,
+        'admin/language' => Web\LanguageController::class,
+        'admin/project-category' => Web\ProjectCategoryController::class,
+        'admin/employees' => Web\EmployeeController::class,
+        'admin/employee-files' => Web\EmployeeFileController::class,
+        'admin/leave-requests' => Web\LeaveRequestController::class,
+        'admin/incomes' => Web\IncomeController::class,
+        'admin/expenses' => Web\ExpenseController::class,
+        'admin/faqs' => Web\FaqsController::class,
+    ], ['except' => ['show']]);
+
+    foreach ([
+        'slider' => [Web\SliderController::class, 'delete_slider'],
+        'service' => [Web\ServiceController::class, 'delete_service'],
+        'testimonial' => [Web\TestimonialController::class, 'delete_testimonial'],
+        'client' => [Web\ClientController::class, 'delete_client'],
+        'member' => [Web\MemberController::class, 'delete_member'],
+        'pricing' => [Web\PricingController::class, 'delete_pricing'],
+        'project' => [Web\ProjectController::class, 'delete_project'],
+        'language' => [Web\LanguageController::class, 'delete_language'],
+        'project-category' => [Web\ProjectCategoryController::class, 'delete_project_category'],
+    ] as $resource => $handler) {
+        Route::delete('/delete/'.$resource, $handler)->name('delete.'.$resource);
+    }
+
+    Route::get('/admin/custom-page', [Web\PageController::class, 'index_custom'])->name('index-custom');
+    foreach ([
+        'home' => Web\HomeSettingController::class,
+        'about' => Web\AboutSettingController::class,
+        'portfolio' => Web\PortfolioSettingController::class,
+        'pricing' => Web\PricingSettingController::class,
+        'blog' => Web\BlogSettingController::class,
+        'contact' => Web\ContactSettingController::class,
+        'header-footer' => Web\HeaderFooterSettingController::class,
+    ] as $section => $controller) {
+        $name = str_replace('-', '', $section).'-setting';
+        Route::get('admin/'.$section.'-settings', [$controller, 'edit'])->name($name.'.edit');
+        Route::put('admin/'.$section.'-settings/{langid}/update', [$controller, 'update'])->name($name.'.update');
+    }
+    Route::get('admin/settings', [Web\SitePreferencesController::class, 'edit'])->name('setting.edit');
+    Route::put('admin/settings', [Web\SitePreferencesController::class, 'update'])->name('setting.update');
+
+    Route::get('admin/employees/{employee}', [Web\EmployeeController::class, 'show'])->name('employees.show');
+    Route::get('admin/employees/export/{id}', [Web\EmployeeController::class, 'exportSinglePDF'])->name('employees.export-single');
+    Route::get('admin/employee-files/{employeeFile}', [Web\EmployeeFileController::class, 'show'])->name('employee-files.show');
+    Route::get('employee-files/{employeeFile}/download', [Web\EmployeeFileController::class, 'download'])->name('employee-files.download');
+    Route::get('admin/leave-requests/{leaveRequest}', [Web\LeaveRequestController::class, 'show'])->name('leave-requests.show');
+    Route::patch('admin/leave-requests/{leaveRequest}/decision', [Web\LeaveRequestController::class, 'decide'])->name('leave-requests.decide');
+});
+
+Route::get('/post/{slug}', [Web\PublicSiteController::class, 'post'])->name('site.post');
+Route::get('/project/{slug}', [Web\PublicSiteController::class, 'project'])->name('site.project');
+Route::get('/{slug}', [Web\PublicSiteController::class, 'page'])->name('site.page');

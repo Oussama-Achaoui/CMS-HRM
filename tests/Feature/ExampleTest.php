@@ -7,15 +7,10 @@ use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
-    /**
-     * A basic test example.
-     *
-     * @return void
-     */
-    public function testBasicTest()
-    {
-        $response = $this->get('/');
+    use RefreshDatabase;
 
-        $response->assertStatus(200);
+    public function test_the_public_homepage_renders_after_migration(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Votre site et vos équipes');
     }
 }

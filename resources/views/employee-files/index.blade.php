@@ -1,63 +1,23 @@
 @extends('layouts.admin')
+@section('title', 'Dossiers du personnel')
 
 @section('content')
-
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">Dossiers des Employés</h1>
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Tous les Dossiers des Employés</h6>
+    <header class="workspace-directory-heading"><div><h1>Dossiers du personnel</h1><p>Gérez les documents privés associés à chaque employé.</p></div>
+        <a class="workspace-button" href="{{ route('employee-files.create') }}"><i class="ph ph-plus" aria-hidden="true"></i> Ajouter un document</a></header>
+    <section class="workspace-directory">
+        @if ($employeeFiles->count())
+            <div class="table-responsive" tabindex="0" aria-label="Documents du personnel">
+                <table class="table"><thead><tr><th scope="col">Document</th><th scope="col">Employé</th><th scope="col">Type</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                    <tbody>@foreach ($employeeFiles as $file)
+                        <tr><th scope="row"><a href="{{ route('employee-files.show', $file) }}">{{ $file->displayName() }}</a></th>
+                            <td>{{ $file->employee->first_name }} {{ $file->employee->last_name }}</td><td>{{ $file->file_type }}</td>
+                            <td><a class="workspace-text-link" href="{{ route('employee-files.download', $file) }}"><i class="ph ph-download-simple" aria-hidden="true"></i> Télécharger</a></td></tr>
+                    @endforeach</tbody>
+                </table>
             </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <a href="{{route('employee-files.create')}}" class="btn btn-primary btn-back">{{clean( trans('niva-backend.create_employee_file') , array('Attr.EnableID' => true))}}</a>
-
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>File Type</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($employeeFiles as $file)
-                                <tr>
-                                    <td>{{ $file->employee->first_name }} {{ $file->employee->last_name }}</td>
-                                    <td>{{ $file->file_type }}</td>
-                                    <td>
-                                        <a href="{{ route('employee-files.show', $file->id) }}"
-                                            class="btn btn-info btn-sm"><i class="fa-solid fa-eye"></i></a>
-                                        <a href="{{ route('employee-files.edit', $file->id) }}"
-                                            class="btn btn-warning btn-sm"><i class="fa-solid fa-file-pen"></i></a>
-                                        @if ($file->file_path)
-                                            <a href="{{ route('employee-files.download', $file->id) }}"
-                                                class="btn btn-secondary btn-sm" target="_blank"><i class="fa-solid fa-download"></i></a>
-                                        @endif
-                                        <form action="{{ route('employee-files.destroy', $file->id) }}" method="post"
-                                            style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette dossier ?')"><i
-                                                    class="fa-solid fa-trash"></i></button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-
-                </div>
-            </div>
-        </div>
-
-    </div>
-    <!-- /.container-fluid -->
-
-@stop
+            {{ $employeeFiles->links('pagination::bootstrap-4') }}
+        @else
+            <div class="workspace-empty"><h2>Aucun document</h2><p>Ajoutez un document pour constituer le dossier d’un employé.</p></div>
+        @endif
+    </section>
+@endsection

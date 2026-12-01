@@ -1,102 +1,71 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Models\Language;
 use App\Models\Menu;
 use Illuminate\Http\Request;
-use App\Http\Requests;
-use App\Http\Requests\MenuRequest; 
-use App\Models\Language;
+use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
 {
-    //
-
-
-    public function index(Request $request)
+    public function index()
     {
-
-        $langs = Language::all();
-        $lang = Language::where('code', $request->language)->first();
-        $lang_id = $lang->id;
-
-        //return $lang;
-
-        $data['menus'] = Menu::where('language_id', $lang_id)->orderBy('id', 'DESC')->paginate(10);
-
-        $data['lang_id'] = $lang_id;
-
-        return view('menu.meniu-index', $data, compact('langs'));
-
+        return view('site.menus', ['menus' => Menu::with('language')->orderBy('order')->paginate(15)]);
     }
 
     public function create()
     {
-        $langs = Language::all();
-        return view('menu.meniu-create', compact('langs'));
+        return $this->form(new Menu);
     }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(MenuRequest $request)
-    {
-
-
-        $input = $request->all();
-
-        Menu::create($input);
-
-        return back()->with('menu_success','Menu link created successfully!');
-    }
-
-
 
     public function edit(Menu $menu)
     {
-        return view('menu.menu-edit', compact('menu'));
+        return $this->form($menu);
     }
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\menu  $menu
-     * @return \Illuminate\Http\Response
-     */
-    public function update(MenuRequest $request, Menu $menu)
+
+    public function store(Request $request)
     {
-        
-        $input = $request->all();
+        Menu::create($this->attributes($request, new Menu));
 
-        $menu->update($input);
-
-        return back()->with('menu_success','Menu updated successfully!');
+        return redirect()->route('menu.index')->with('success', 'Le lien a été ajouté à la navigation.');
     }
 
-    public function delete_menu(Request $request, Menu $menu) {
+    public function update(Request $request, Menu $menu)
+    {
+        $menu->update($this->attributes($request, $menu));
 
-
-        if(isset($request->delete_all) && !empty($request->checkbox_array)) {
-            $menus = Menu::findOrFail($request->checkbox_array);
-            foreach ($menus as $menu) {
-                $menu->delete();
-            }
-            return back()->with('menus_success','Menu/s deleted successfully!');
-        } else {
-            return back();
-        }
-
-        $menus = Menu::findOrFail($request->checkbox_array);
-        foreach ($menus as $menu) {
-            $menu->delete();
-        }
-
-        return back()->with('menu_success','Menu deleted successfully!');;
-        //return 'works';
+        return redirect()->route('menu.index')->with('success', 'Le lien a été mis à jour.');
     }
 
+    public function destroy(Menu $menu)
+    {
+        $menu->delete();
 
+        return redirect()->route('menu.index')->with('success', 'Le lien a été retiré de la navigation.');
+    }
 
+    private function form(Menu $menu)
+    {
+        return view('site.menu-form', ['menu' => $menu, 'languages' => Language::orderByDesc('is_default')->get()]);
+    }
+
+    private function attributes(Request $request, Menu $menu): array
+    {
+        $order = Rule::unique('menus', 'order');
+        if ($menu->exists) {
+            $order->ignore($menu->id);
+        }
+
+        return $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'link' => ['required', 'string', 'max:180', function ($attribute, $value, $fail) {
+                if (!Menu::isPublicLink($value)) {
+                    $fail('Indiquez un chemin du site ou une adresse HTTPS.');
+                }
+            }],
+            'language_id' => ['nullable', 'exists:languages,id'],
+            'order' => ['required', 'integer', 'between:1,30000', $order],
+        ]);
+    }
 }

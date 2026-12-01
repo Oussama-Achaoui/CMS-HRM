@@ -1,62 +1,58 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# CodeUp CMS-HRM
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+CodeUp combines a French-language public website, a content management workspace, and a staff portal. It runs on Laravel 13 with PHP 8.4 and uses server-rendered Blade views.
 
-## About Laravel
+## Try the public demo
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Open /demo from the public site to try the team workspace. The staff, HR, and publishing views use fictional records and save edits in your browser. The demo runs without sign-in or a database connection. Use the menu next to the profile to reset the sample records.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## What is included
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- Public homepage, services, portfolio, offers, journal, published pages, and contact form.
+- CMS page and article editing, cover images, draft previews, publishing, site identity settings, and a contact inbox.
+- Employee directory, active and inactive records, departments, employment dates, PDF exports, and access to linked accounts.
+- Administrator, editor, and employee roles. Employee accounts can download their documents and submit, track, or cancel pending leave requests. Administrators can approve or reject requests.
+- Private storage for personnel files and a separate media library for site images.
 
-## Learning Laravel
+## Run locally
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Requires PHP 8.4 with PDO SQLite, mbstring, OpenSSL, fileinfo, and GD, plus Composer.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+~~~sh
+composer install
+cp .env.example .env
+php artisan key:generate
+php -r "touch('database/database.sqlite');"
+php artisan migrate --seed
+php artisan serve
+~~~
 
-## Laravel Sponsors
+Use the equivalent copy command on Windows. Generate a private setup code using php -r "echo bin2hex(random_bytes(24)), PHP_EOL;". Put it in APP_SETUP_TOKEN in .env and restart the server if it is running. Open /setup, enter the code, and create the administrator account. That endpoint closes after the first administrator is created.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+For a containerized start, copy .env.example, set APP_KEY and APP_SETUP_TOKEN, and run docker compose up --build. The Compose app is available at http://localhost:8080 and keeps SQLite, uploads, and personnel files in the codeup-data volume.
 
-### Premium Partners
+## Use the workspace
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[Curotec](https://www.curotec.com/)**
-- **[OP.GG](https://op.gg)**
+1. Create the first administrator through /setup and then sign in.
+2. Open Publication, then Pages or Articles. Save a draft, open its preview, and switch its visibility to publish.
+3. Open Administration and Identité du site to edit the homepage headline and introduction.
+4. Add a record under Employés. Under Administration and Utilisateurs, create an employee account linked to that record.
+5. Upload a private document under Dossiers du personnel. Review requests under Congés after the employee submits them in Mon espace.
+6. Review incoming contact messages under Publication and Messages du site.
 
-## Contributing
+To give an editor access, create an account with the Éditeur role. Editors can manage published pages, articles, categories, and site images. Personnel and financial data require an administrator account.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Deploy and maintain
 
-## Code of Conduct
+The Dockerfile serves Laravel through FrankenPHP. Set APP_URL to the public HTTPS URL, APP_KEY to a unique Laravel key, APP_DEBUG=false, and SESSION_SECURE_COOKIE=true. The startup script runs idempotent migrations and seeds. Set APP_SETUP_TOKEN only for the first setup. For a single replica, mount a persistent volume at /data. Back up the database, private documents, and public media together. MySQL or PostgreSQL can also be configured through the standard Laravel database environment variables.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Set APP_PASSWORD_RECOVERY=false until an SMTP provider is configured. After configuring the mail variables from config/mail.php, enable recovery with APP_PASSWORD_RECOVERY=true. Administrators can change passwords for accounts from the Users screen.
 
-## Security Vulnerabilities
+When upgrading an existing install, back up its database and files before running migrations. Existing pages and articles keep their public visibility. Previously uploaded personnel documents remain readable from the authenticated download route when their original files are retained in storage/app/public/employee_files. The supplied Caddy configuration blocks direct access to that path. Other web servers should apply the same rule before deployment.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Verification
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+~~~sh
+php vendor/bin/phpunit
+composer audit --locked --no-dev
+~~~

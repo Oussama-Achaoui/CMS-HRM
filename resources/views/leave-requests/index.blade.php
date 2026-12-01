@@ -1,64 +1,28 @@
 @extends('layouts.admin')
+@section('title', 'Congés')
 
 @section('content')
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">{{ clean(trans('niva-backend.leave_requests'), ['Attr.EnableID' => true]) }}</h1>
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">
-                    {{ clean(trans('niva-backend.all_leave_requests'), ['Attr.EnableID' => true]) }}</h6>
+    <header class="workspace-directory-heading"><div><h1>Congés</h1><p>Suivez les demandes et enregistrez les décisions.</p></div>
+        <a class="workspace-button" href="{{ route('leave-requests.create') }}"><i class="ph ph-plus" aria-hidden="true"></i> Ajouter une demande</a></header>
+    <section class="workspace-directory">
+        <nav class="workspace-tabs" aria-label="Filtrer les congés">
+            @foreach (['' => 'Toutes'] + \App\Models\LeaveRequest::STATUSES as $key => $label)
+                <a href="{{ route('leave-requests.index', $key ? ['status' => $key] : []) }}" @if (($status ?? '') === $key) aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+        </nav>
+        @if ($leaveRequests->count())
+            <div class="table-responsive" tabindex="0" aria-label="Demandes de congé">
+                <table class="table"><thead><tr><th scope="col">Employé</th><th scope="col">Type</th><th scope="col">Période</th><th scope="col">Statut</th></tr></thead>
+                    <tbody>@foreach ($leaveRequests as $leave)
+                        <tr><th scope="row"><a href="{{ route('leave-requests.show', $leave) }}">{{ $leave->employee->first_name }} {{ $leave->employee->last_name }}</a></th>
+                            <td>{{ $leave->type }}</td><td>{{ $leave->start_date->format('d/m/Y') }} au {{ $leave->end_date->format('d/m/Y') }}</td>
+                            <td><span class="workspace-status" data-status="{{ $leave->status }}">{{ \App\Models\LeaveRequest::STATUSES[$leave->status] }}</span></td></tr>
+                    @endforeach</tbody>
+                </table>
             </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <a href="{{route('employee-files.create')}}" class="btn btn-primary btn-back">{{clean( trans('niva-backend.create_leave_equest') , array('Attr.EnableID' => true))}}</a>
-
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>Employee</th>
-                                <th>Type</th>
-                                <th>niva-backend.start_date</th>
-                                <th>niva-backend.end_date</th>
-                                <th>Reason</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($leaveRequests as $request)
-                                <tr>
-                                    <td>{{ $request->employee->first_name }} {{ $request->employee->last_name }}</td>
-                                    <td>{{ $request->type }}</td>
-                                    <td>{{ $request->start_date }}</td>
-                                    <td>{{ $request->end_date }}</td>
-                                    <td>{{ $request->reason }}</td>
-                                    <td>
-                                        <a href="{{ route('leave-requests.show', $request->id) }}"
-                                            class="btn btn-warning btn-sm"><i class="fa-solid fa-eye"></i></a>
-                                        <a href="{{ route('leave-requests.edit', $request->id) }}"
-                                            class="btn btn-info btn-sm"><i class="fa-solid fa-file-pen"></i></a>
-                                        <form method="POST" action="{{ route('leave-requests.destroy', $request->id) }}"
-                                            style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande de congé ?')"><i
-                                                    class="fa-solid fa-trash"></i></button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-
-                </div>
-            </div>
-        </div>
-
-    </div>
-    <!-- /.container-fluid -->
+            {{ $leaveRequests->links('pagination::bootstrap-4') }}
+        @else
+            <div class="workspace-empty"><h2>Aucune demande de congé</h2><p>Les demandes correspondant à ce filtre s’afficheront ici.</p></div>
+        @endif
+    </section>
 @endsection

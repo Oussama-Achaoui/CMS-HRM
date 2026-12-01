@@ -1,65 +1,66 @@
 @extends('layouts.admin')
 
+@section('title', 'Employés')
+
 @section('content')
-
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-
-        <!-- Page Heading -->
-        <h1 class="h3 mb-2 text-gray-800">Les Employées</h1>
-
-        <!-- DataTales Example -->
-        <div class="card shadow mb-4">
-            <div class="card-header py-3">
-                <h6 class="m-0 font-weight-bold text-primary">Toutes les Employées</h6>
+    <div class="workspace-page">
+        <header class="workspace-directory-heading">
+            <div>
+                <h1>Employés</h1>
+                <p>Retrouvez les coordonnées et les fiches de votre équipe.</p>
             </div>
-            <div class="card-body">
-                <div class="table-responsive">
-                    <a href="{{route('employees.create')}}" class="btn btn-primary btn-back">{{clean( trans('niva-backend.create_employee') , array('Attr.EnableID' => true))}}</a>
+            <a class="workspace-button" href="{{ route('employees.create') }}"><i class="ph ph-plus" aria-hidden="true"></i> Ajouter un employé</a>
+        </header>
 
-                    <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
-                        <thead>
-                            <tr>
-                                <th>Nom & Prénom</th>
-                                <th>Rôle</th>
-                                <th>Email</th>
-                                <th>Téléphone</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
+        <section class="workspace-directory" aria-label="Répertoire des employés">
+            <form class="workspace-search" action="{{ route('employees.index') }}" method="get" role="search">
+                <div>
+                    <label for="employee-search">Rechercher un employé</label>
+                    <input class="workspace-input" type="search" id="employee-search" name="q" value="{{ $search }}" maxlength="100" placeholder="Nom, équipe, adresse e-mail ou poste">
+                </div>
+                <button class="workspace-button" type="submit"><i class="ph ph-magnifying-glass" aria-hidden="true"></i> Rechercher</button>
+                @if ($search !== '')
+                    <a class="workspace-text-link" href="{{ route('employees.index') }}">Effacer la recherche</a>
+                @endif
+            </form>
+
+            @if ($employees->isEmpty())
+                <div class="workspace-empty">
+                    <span class="workspace-icon"><i class="ph ph-users" aria-hidden="true"></i></span>
+                    <h2>{{ $search === '' ? 'Aucun employé à afficher' : 'Aucun résultat' }}</h2>
+                    <p>{{ $search === '' ? 'Ajoutez une fiche pour commencer à constituer votre répertoire.' : 'Vérifiez l’orthographe ou essayez un autre terme.' }}</p>
+                </div>
+            @else
+                <div class="table-responsive" role="region" aria-label="Liste des employés" tabindex="0">
+                    <table class="table">
+                        <caption class="sr-only">{{ $employees->total() }} {{ $employees->total() === 1 ? 'fiche' : 'fiches' }}</caption>
+                        <thead><tr><th scope="col">Nom</th><th scope="col">Poste</th><th scope="col">Adresse e-mail</th><th scope="col">Téléphone</th><th class="text-right" scope="col">Actions</th></tr></thead>
                         <tbody>
                             @foreach ($employees as $employee)
+                                @php $name = trim($employee->first_name . ' ' . $employee->last_name); @endphp
                                 <tr>
-                                    <td>{{ ucfirst($employee->first_name) }} {{ ucfirst($employee->last_name) }}</td>
-                                    <td>{{ ucfirst($employee->role) }}</td>
-                                    <td>{{ $employee->email }}</td>
-                                    <td>{{ $employee->phone }}</td>
+                                    <th scope="row"><a class="workspace-person" href="{{ route('employees.show', $employee) }}"><span class="workspace-initials" aria-hidden="true">{{ mb_strtoupper(mb_substr($employee->first_name, 0, 1) . mb_substr($employee->last_name, 0, 1)) }}</span>{{ $name }}</a></th>
+                                    <td>{{ $employee->role ?: '—' }}</td>
+                                    <td>{{ $employee->email ?: '—' }}</td>
+                                    <td>{{ $employee->phone ?: '—' }}</td>
                                     <td>
-                                        <a href="{{ route('employees.show', $employee->id) }}"
-                                            class="btn btn-info btn-sm"><i class="fa-solid fa-eye"></i></a>
-                                        <a href="{{ route('employees.edit', $employee->id) }}"
-                                            class="btn btn-warning btn-sm"><i class="fa-solid fa-pen-to-square"></i></a>
-                                        <a href="{{ route('employees.export-single', $employee->id) }}"
-                                            class="btn btn-secondary btn-sm"><i class="fa-solid fa-download"></i></a>
-                                        <form action="{{ route('employees.destroy', $employee->id) }}" method="post"
-                                            style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm"
-                                                onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette demande de congé ?')"><i
-                                                    class="fa-solid fa-trash"></i></button>
-                                        </form>
+                                        <div class="workspace-record-actions">
+                                            <a href="{{ route('employees.edit', $employee) }}" title="Modifier" aria-label="Modifier la fiche de {{ $name }}"><i class="ph ph-pencil-simple" aria-hidden="true"></i></a>
+                                            <a href="{{ route('employees.export-single', $employee) }}" title="Télécharger le PDF" aria-label="Télécharger la fiche de {{ $name }} au format PDF"><i class="ph ph-download-simple" aria-hidden="true"></i></a>
+                                            <form method="post" action="{{ route('employees.destroy', $employee) }}" data-confirm="Supprimer cette fiche employé ?">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" title="Supprimer" aria-label="Supprimer la fiche de {{ $name }}"><i class="ph ph-trash" aria-hidden="true"></i></button>
+                                            </form>
+                                        </div>
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
-
                 </div>
-            </div>
-        </div>
-
+                {{ $employees->appends(['q' => $search])->links('pagination::bootstrap-4') }}
+            @endif
+        </section>
     </div>
-    <!-- /.container-fluid -->
-
-@stop
+@endsection
